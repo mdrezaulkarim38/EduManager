@@ -1,0 +1,39 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome to EduManager</h1>
+    <p class="lead">Complete School & Tuition Management System</p>
+    <hr class="my-4">
+    <div class="row mt-5">
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Student Management</h5>
+                    <p class="card-text">Manage student records, classes, and academic information.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Tuition Management</h5>
+                    <p class="card-text">Track tuition fees, payments, and outstanding balances.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Attendance Tracking</h5>
+                    <p class="card-text">Record and monitor student attendance daily.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-4">
+        <a class="btn btn-primary btn-lg" asp-controller="Auth" asp-action="Login">Get Started</a>
+        <a class="btn btn-secondary btn-lg" asp-controller="Auth" asp-action="Register">Register</a>
+    </div>
+</div>

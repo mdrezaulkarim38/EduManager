@@ -1,0 +1,46 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1>Welcome, @ViewBag.UserName</h1>
+<p class="lead">Role: @ViewBag.UserRole</p>
+<hr />
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Students</h5>
+                <p class="card-text display-6">Manage</p>
+                <a asp-controller="Students" asp-action="Index" class="text-white">View Details &raquo;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Tuition Fees</h5>
+                <p class="card-text display-6">Track</p>
+                <a asp-controller="Tuition" asp-action="Index" class="text-white">View Details &raquo;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Attendance</h5>
+                <p class="card-text display-6">Record</p>
+                <a asp-controller="Attendance" asp-action="Index" class="text-white">View Details &raquo;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Classes</h5>
+                <p class="card-text display-6">Manage</p>
+                <a asp-controller="Classes" asp-action="Index" class="text-white">View Details &raquo;</a>
+            </div>
+        </div>
+    </div>
+</div>

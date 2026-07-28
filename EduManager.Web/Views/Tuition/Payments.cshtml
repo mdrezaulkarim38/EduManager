@@ -1,0 +1,42 @@
+@model IEnumerable<PaymentDto>
+@{
+    ViewData["Title"] = "Payments";
+}
+
+<h1>Payments</h1>
+<hr />
+
+<p>
+    <a asp-action="RecordPayment" class="btn btn-warning">Record New Payment</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Receipt</th>
+            <th>Student</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Method</th>
+            <th>Collected By</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var payment in Model)
+        {
+            <tr>
+                <td>@payment.ReceiptNumber</td>
+                <td>@payment.StudentName</td>
+                <td>@payment.Amount.ToString("C")</td>
+                <td>@payment.PaymentDate.ToShortDateString()</td>
+                <td>@payment.PaymentMethod</td>
+                <td>@payment.CollectedByName</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No payments recorded yet.</div>
+}

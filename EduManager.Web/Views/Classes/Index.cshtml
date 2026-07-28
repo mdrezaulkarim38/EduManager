@@ -1,0 +1,38 @@
+@model IEnumerable<ClassDto>
+@{
+    ViewData["Title"] = "Classes";
+}
+
+<h1>Classes</h1>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Class</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>Section</th>
+            <th>Description</th>
+            <th>Students</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var cls in Model)
+        {
+            <tr>
+                <td>@cls.Name</td>
+                <td>@cls.Section</td>
+                <td>@cls.Description</td>
+                <td>@cls.StudentCount</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No classes found.</div>
+}

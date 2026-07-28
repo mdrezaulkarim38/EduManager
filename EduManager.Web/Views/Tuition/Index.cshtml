@@ -1,0 +1,50 @@
+@model IEnumerable<TuitionFeeDto>
+@{
+    ViewData["Title"] = "Tuition Fees";
+}
+
+<h1>Tuition Fees</h1>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Fee</a>
+    <a asp-action="Payments" class="btn btn-success">View Payments</a>
+    <a asp-action="RecordPayment" class="btn btn-warning">Record Payment</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Student</th>
+            <th>Fee Type</th>
+            <th>Total</th>
+            <th>Paid</th>
+            <th>Remaining</th>
+            <th>Due Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var fee in Model)
+        {
+            <tr>
+                <td>@fee.StudentName</td>
+                <td>@fee.FeeType</td>
+                <td>@fee.TotalAmount.ToString("C")</td>
+                <td>@fee.PaidAmount.ToString("C")</td>
+                <td>@fee.RemainingAmount.ToString("C")</td>
+                <td>@fee.DueDate.ToShortDateString()</td>
+                <td>
+                    <span class="badge @(fee.Status == "Paid" ? "bg-success" : "bg-warning")">
+                        @fee.Status
+                    </span>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No tuition fees found.</div>
+}

@@ -1,0 +1,75 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+*.csproj.user
+*.dbmdl
+*.jfm
+*.vs/
+*. DotSettings
+*.DotSettings.user
+
+## ASP.NET
+wwwroot/lib/
+*.css.map
+*.min.css
+*.min.js
+
+## Build
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+## Visual Studio
+.vs/
+*.sln.docstates
+*.userprefs
+packages/
+*.nupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+
+## JetBrains Rider
+.idea/
+*.sln.iml
+
+## Node / npm (used by LibMan / client libraries)
+node_modules/
+jspm_packages/
+
+## EF Core Migrations - keep if tracking
+# Migrations/ - uncomment if you DON'T want migrations in source control
+# EduManager.Infrastructure/Migrations/
+
+## Secrets
+appsettings.*.local.json
+appsettings.Development.json
+secrets.json
+
+## OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+## Temp
+*.tmp
+*.swp
+*~
+
+## Coverage
+coverage/
+*.coverage
+*.coveragexml

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="EduManager.Application/EduManager.Application.csproj" />
+  <Project Path="EduManager.Domain/EduManager.Domain.csproj" />
+  <Project Path="EduManager.Infrastructure/EduManager.Infrastructure.csproj" />
+  <Project Path="EduManager.Web/EduManager.Web.csproj" />
+</Solution>
