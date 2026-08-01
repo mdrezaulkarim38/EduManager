@@ -1,0 +1,57 @@
+@model IEnumerable<MessageDto>
+@{
+    ViewData["Title"] = "Inbox";
+}
+
+<h1>Inbox</h1>
+<hr />
+
+<p>
+    <a asp-action="Compose" class="btn btn-primary">Compose</a>
+    <a asp-action="Sent" class="btn btn-secondary">Sent</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>From</th>
+            <th>Subject</th>
+            <th>Sent</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr class="@(m.IsRead ? "" : "table-active")">
+                <td>@m.SenderName</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@m.Id">@m.Subject</a>
+                </td>
+                <td>@m.SentDate.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>
+                    @if (!m.IsRead)
+                    {
+                        <span class="badge bg-primary">Unread</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Read</span>
+                    }
+                </td>
+                <td>
+                    <form asp-action="Delete" asp-route-id="@m.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this message?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No messages in your inbox.</div>
+}

@@ -1,0 +1,59 @@
+@model IEnumerable<BatchPerformanceDto>
+@{
+    ViewData["Title"] = "Batch Performance";
+}
+
+<h1>Batch Performance - @ViewBag.BatchName</h1>
+<hr />
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Tests Taken</th>
+            <th>Marks Obtained</th>
+            <th>Total Possible</th>
+            <th>Average %</th>
+            <th>Grade</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{ var index = 1; }
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@index</td>
+                <td>@p.StudentName</td>
+                <td>@p.TestsTaken</td>
+                <td>@p.TotalObtained</td>
+                <td>@p.TotalPossible</td>
+                <td>@p.AveragePercentage.ToString("F2")%</td>
+                <td>
+                    @if (p.AveragePercentage >= 80)
+                    {
+                        <span class="badge bg-success">@p.AverageGrade</span>
+                    }
+                    else if (p.AveragePercentage >= 60)
+                    {
+                        <span class="badge bg-warning text-dark">@p.AverageGrade</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">@p.AverageGrade</span>
+                    }
+                </td>
+            </tr>
+            index++;
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No mock test results available for this batch yet.</div>
+}
+
+<div class="mt-2">
+    <a asp-controller="Batches" asp-action="Index" class="btn btn-secondary">Back to Batches</a>
+</div>

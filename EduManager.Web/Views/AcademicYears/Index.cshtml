@@ -1,0 +1,64 @@
+@model IEnumerable<AcademicYearDto>
+@{
+    ViewData["Title"] = "Academic Years";
+}
+
+<h1>Academic Years</h1>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Academic Year</a>
+    <a asp-controller="Institution" asp-action="Index" class="btn btn-secondary">Institution Settings</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var year in Model)
+        {
+            <tr>
+                <td>@year.Name</td>
+                <td>@year.StartDate.ToString("yyyy-MM-dd")</td>
+                <td>@year.EndDate.ToString("yyyy-MM-dd")</td>
+                <td>
+                    @if (year.IsCurrent)
+                    {
+                        <span class="badge bg-success">Current</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Past</span>
+                    }
+                </td>
+                <td>@year.Description</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@year.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                    @if (!year.IsCurrent)
+                    {
+                        <form asp-action="SetCurrent" asp-route-id="@year.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Set Current</button>
+                        </form>
+                        <form asp-action="Delete" asp-route-id="@year.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this academic year?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No academic years found.</div>
+}

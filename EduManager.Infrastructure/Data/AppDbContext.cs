@@ -31,6 +31,22 @@ namespace EduManager.Infrastructure.Data
         public DbSet<Document> Documents => Set<Document>();
         public DbSet<Certificate> Certificates => Set<Certificate>();
         public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
+        public DbSet<Institution> Institutions => Set<Institution>();
+        public DbSet<AcademicYear> AcademicYears => Set<AcademicYear>();
+        public DbSet<Department> Departments => Set<Department>();
+        public DbSet<AcademicProgram> AcademicPrograms => Set<AcademicProgram>();
+        public DbSet<AcademicTerm> AcademicTerms => Set<AcademicTerm>();
+        public DbSet<Course> Courses => Set<Course>();
+        public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+        public DbSet<CourseEnrollment> CourseEnrollments => Set<CourseEnrollment>();
+        public DbSet<GradingScheme> GradingSchemes => Set<GradingScheme>();
+        public DbSet<SemesterResult> SemesterResults => Set<SemesterResult>();
+        public DbSet<Batch> Batches => Set<Batch>();
+        public DbSet<BatchFeePlan> BatchFeePlans => Set<BatchFeePlan>();
+        public DbSet<MockTest> MockTests => Set<MockTest>();
+        public DbSet<MockTestResult> MockTestResults => Set<MockTestResult>();
+        public DbSet<BatchRoutine> BatchRoutines => Set<BatchRoutine>();
+        public DbSet<Notification> Notifications => Set<Notification>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -42,6 +58,11 @@ namespace EduManager.Infrastructure.Data
                 entity.Property(u => u.PasswordHash).HasMaxLength(500);
                 entity.Property(u => u.Phone).HasMaxLength(20);
                 entity.Property(u => u.Role).HasConversion<string>().HasMaxLength(50);
+
+                entity.HasOne(u => u.Institution)
+                    .WithMany()
+                    .HasForeignKey(u => u.InstitutionId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             modelBuilder.Entity<Student>(entity =>
@@ -54,6 +75,41 @@ namespace EduManager.Infrastructure.Data
                 entity.HasOne(s => s.SchoolClass)
                     .WithMany(c => c.Students)
                     .HasForeignKey(s => s.ClassId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<Institution>(entity =>
+            {
+                entity.Property(i => i.Name).HasMaxLength(200).IsRequired();
+                entity.Property(i => i.Address).HasMaxLength(500);
+                entity.Property(i => i.Phone).HasMaxLength(20);
+                entity.Property(i => i.Email).HasMaxLength(200);
+                entity.Property(i => i.Website).HasMaxLength(200);
+                entity.Property(i => i.LogoPath).HasMaxLength(500);
+                entity.Property(i => i.Type).HasConversion<string>().HasMaxLength(50);
+
+                entity.HasOne(i => i.CurrentAcademicYear)
+                    .WithMany()
+                    .HasForeignKey(i => i.CurrentAcademicYearId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<AcademicYear>(entity =>
+            {
+                entity.HasIndex(a => a.Name).IsUnique();
+                entity.Property(a => a.Name).HasMaxLength(100).IsRequired();
+                entity.Property(a => a.Description).HasMaxLength(300);
+            });
+
+            modelBuilder.Entity<SchoolClass>(entity =>
+            {
+                entity.Property(c => c.Name).HasMaxLength(150).IsRequired();
+                entity.Property(c => c.Section).HasMaxLength(50);
+                entity.Property(c => c.Description).HasMaxLength(500);
+
+                entity.HasOne(c => c.AcademicYear)
+                    .WithMany()
+                    .HasForeignKey(c => c.AcademicYearId)
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
@@ -283,6 +339,257 @@ namespace EduManager.Infrastructure.Data
             {
                 entity.HasIndex(s => s.Key).IsUnique();
                 entity.Property(s => s.Key).HasMaxLength(200);
+            });
+
+            modelBuilder.Entity<Department>(entity =>
+            {
+                entity.HasIndex(d => d.Code).IsUnique();
+                entity.Property(d => d.Name).HasMaxLength(200).IsRequired();
+                entity.Property(d => d.Code).HasMaxLength(50).IsRequired();
+                entity.Property(d => d.Description).HasMaxLength(500);
+
+                entity.HasOne(d => d.HeadOfDepartment)
+                    .WithMany()
+                    .HasForeignKey(d => d.HeadOfDepartmentId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<AcademicProgram>(entity =>
+            {
+                entity.HasIndex(p => p.Code).IsUnique();
+                entity.Property(p => p.Name).HasMaxLength(200).IsRequired();
+                entity.Property(p => p.Code).HasMaxLength(50).IsRequired();
+                entity.Property(p => p.Description).HasMaxLength(500);
+                entity.Property(p => p.DegreeType).HasConversion<string>().HasMaxLength(50);
+
+                entity.HasOne(p => p.Department)
+                    .WithMany(d => d.Programs)
+                    .HasForeignKey(p => p.DepartmentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<AcademicTerm>(entity =>
+            {
+                entity.Property(t => t.Name).HasMaxLength(150).IsRequired();
+                entity.Property(t => t.Description).HasMaxLength(500);
+                entity.Property(t => t.TermType).HasConversion<string>().HasMaxLength(50);
+
+                entity.HasOne(t => t.AcademicYear)
+                    .WithMany()
+                    .HasForeignKey(t => t.AcademicYearId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Course>(entity =>
+            {
+                entity.HasIndex(c => c.Code).IsUnique();
+                entity.Property(c => c.Code).HasMaxLength(50).IsRequired();
+                entity.Property(c => c.Name).HasMaxLength(200).IsRequired();
+                entity.Property(c => c.Description).HasMaxLength(500);
+                entity.Property(c => c.CreditHours).HasPrecision(5, 2);
+
+                entity.HasOne(c => c.Department)
+                    .WithMany(d => d.Courses)
+                    .HasForeignKey(c => c.DepartmentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(c => c.Program)
+                    .WithMany(p => p.Courses)
+                    .HasForeignKey(c => c.ProgramId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Enrollment>(entity =>
+            {
+                entity.Property(e => e.Status).HasConversion<string>().HasMaxLength(50);
+
+                entity.HasOne(e => e.Student)
+                    .WithMany(s => s.Enrollments)
+                    .HasForeignKey(e => e.StudentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Program)
+                    .WithMany()
+                    .HasForeignKey(e => e.ProgramId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.AcademicYear)
+                    .WithMany()
+                    .HasForeignKey(e => e.AcademicYearId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(e => new { e.StudentId, e.ProgramId, e.AcademicYearId }).IsUnique();
+            });
+
+            modelBuilder.Entity<CourseEnrollment>(entity =>
+            {
+                entity.Property(e => e.Status).HasConversion<string>().HasMaxLength(50);
+
+                entity.HasOne(e => e.Enrollment)
+                    .WithMany(en => en.CourseEnrollments)
+                    .HasForeignKey(e => e.EnrollmentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Course)
+                    .WithMany(c => c.Enrollments)
+                    .HasForeignKey(e => e.CourseId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.AcademicTerm)
+                    .WithMany()
+                    .HasForeignKey(e => e.AcademicTermId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(e => new { e.EnrollmentId, e.CourseId, e.AcademicTermId }).IsUnique();
+            });
+
+            modelBuilder.Entity<GradingScheme>(entity =>
+            {
+                entity.HasIndex(g => g.Grade).IsUnique();
+                entity.Property(g => g.Grade).HasMaxLength(10).IsRequired();
+                entity.Property(g => g.GradePoint).HasPrecision(4, 2);
+                entity.Property(g => g.MinPercentage).HasPrecision(5, 2);
+                entity.Property(g => g.MaxPercentage).HasPrecision(5, 2);
+            });
+
+            modelBuilder.Entity<SemesterResult>(entity =>
+            {
+                entity.Property(r => r.MarksObtained).HasPrecision(9, 2);
+                entity.Property(r => r.Grade).HasMaxLength(10);
+                entity.Property(r => r.GradePoint).HasPrecision(4, 2);
+                entity.Property(r => r.Remarks).HasMaxLength(500);
+
+                entity.HasOne(r => r.Student)
+                    .WithMany(s => s.SemesterResults)
+                    .HasForeignKey(r => r.StudentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(r => r.Course)
+                    .WithMany()
+                    .HasForeignKey(r => r.CourseId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(r => r.AcademicTerm)
+                    .WithMany()
+                    .HasForeignKey(r => r.AcademicTermId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(r => new { r.StudentId, r.CourseId, r.AcademicTermId }).IsUnique();
+            });
+
+            modelBuilder.Entity<Batch>(entity =>
+            {
+                entity.Property(b => b.Name).HasMaxLength(150).IsRequired();
+                entity.Property(b => b.Room).HasMaxLength(50);
+                entity.Property(b => b.StartTime).HasConversion<TimeSpan>();
+                entity.Property(b => b.EndTime).HasConversion<TimeSpan>();
+
+                entity.HasOne(b => b.Teacher)
+                    .WithMany()
+                    .HasForeignKey(b => b.TeacherId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(b => b.Subject)
+                    .WithMany()
+                    .HasForeignKey(b => b.SubjectId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(b => b.AcademicYear)
+                    .WithMany()
+                    .HasForeignKey(b => b.AcademicYearId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<BatchFeePlan>(entity =>
+            {
+                entity.Property(f => f.Name).HasMaxLength(150).IsRequired();
+                entity.Property(f => f.Amount).HasPrecision(18, 2);
+                entity.Property(f => f.Description).HasMaxLength(500);
+
+                entity.HasOne(f => f.Batch)
+                    .WithMany(b => b.FeePlans)
+                    .HasForeignKey(f => f.BatchId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<MockTest>(entity =>
+            {
+                entity.Property(m => m.Title).HasMaxLength(200).IsRequired();
+                entity.Property(m => m.Description).HasMaxLength(500);
+                entity.Property(m => m.TotalMarks).HasPrecision(9, 2);
+                entity.Property(m => m.PassMarks).HasPrecision(9, 2);
+
+                entity.HasOne(m => m.Batch)
+                    .WithMany(b => b.MockTests)
+                    .HasForeignKey(m => m.BatchId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(m => m.Subject)
+                    .WithMany()
+                    .HasForeignKey(m => m.SubjectId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<MockTestResult>(entity =>
+            {
+                entity.Property(r => r.MarksObtained).HasPrecision(9, 2);
+                entity.Property(r => r.Grade).HasMaxLength(10);
+                entity.Property(r => r.Remarks).HasMaxLength(500);
+
+                entity.HasOne(r => r.MockTest)
+                    .WithMany(m => m.Results)
+                    .HasForeignKey(r => r.MockTestId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(r => r.Student)
+                    .WithMany(s => s.MockTestResults)
+                    .HasForeignKey(r => r.StudentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(r => new { r.MockTestId, r.StudentId }).IsUnique();
+            });
+
+            modelBuilder.Entity<BatchRoutine>(entity =>
+            {
+                entity.Property(r => r.DayOfWeek).HasMaxLength(20).IsRequired();
+                entity.Property(r => r.RoomNumber).HasMaxLength(50);
+
+                entity.HasOne(r => r.Batch)
+                    .WithMany(b => b.Routines)
+                    .HasForeignKey(r => r.BatchId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(r => r.Subject)
+                    .WithMany()
+                    .HasForeignKey(r => r.SubjectId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(r => r.Teacher)
+                    .WithMany()
+                    .HasForeignKey(r => r.TeacherId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<Notification>(entity =>
+            {
+                entity.Property(n => n.RecipientType).HasMaxLength(50).IsRequired();
+                entity.Property(n => n.RecipientName).HasMaxLength(200);
+                entity.Property(n => n.RecipientPhone).HasMaxLength(20);
+                entity.Property(n => n.RecipientEmail).HasMaxLength(200);
+                entity.Property(n => n.Channel).HasMaxLength(20).IsRequired();
+                entity.Property(n => n.Subject).HasMaxLength(300).IsRequired();
+                entity.Property(n => n.Body).HasMaxLength(2000);
+                entity.Property(n => n.Status).HasMaxLength(50).IsRequired();
+
+                entity.HasOne(n => n.RelatedStudent)
+                    .WithMany()
+                    .HasForeignKey(n => n.RelatedStudentId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(n => n.Guardian)
+                    .WithMany()
+                    .HasForeignKey(n => n.GuardianId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
         }
     }

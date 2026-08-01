@@ -1,0 +1,55 @@
+@model IEnumerable<SemesterResultDto>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "My Results";
+}
+
+<h1>My Results</h1>
+<hr />
+
+@if (ViewBag.Terms != null && ((List<SelectListItem>)ViewBag.Terms).Count > 0)
+{
+    <p class="text-muted">Select a course below to record marks.</p>
+}
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Term</th>
+            <th>Course</th>
+            <th>Credits</th>
+            <th>Marks</th>
+            <th>Grade</th>
+            <th>Point</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.TermName</td>
+                <td>@r.CourseCode - @r.CourseName</td>
+                <td>@r.CreditHours</td>
+                <td>@r.MarksObtained</td>
+                <td><strong>@r.Grade</strong></td>
+                <td>@r.GradePoint</td>
+                <td>
+                    @if (r.IsPublished)
+                    {
+                        <span class="badge bg-success">Published</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Draft</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No results available.</div>
+}

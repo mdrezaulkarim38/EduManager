@@ -6,6 +6,7 @@ namespace EduManager.Application.Interfaces.Services
     {
         Task<UserDto?> LoginAsync(LoginDto loginDto);
         Task<bool> RegisterAsync(RegisterDto registerDto);
+        Task<bool> CreateUserAsync(RegisterDto registerDto, Guid? institutionId);
         Task LogoutAsync();
     }
 }

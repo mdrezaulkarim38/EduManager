@@ -1,0 +1,60 @@
+@model IEnumerable<ExamPerformanceReportDto>
+@{
+    ViewData["Title"] = "Exam Performance Report";
+}
+
+<h1>Exam Performance Report</h1>
+<hr />
+
+<div class="mb-3 text-end">
+    <a asp-action="ExportExamPerformanceCsv" class="btn btn-success">Export CSV</a>
+    <button type="button" onclick="window.print()" class="btn btn-outline-dark">Print</button>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Student</th>
+            <th>Exam</th>
+            <th>Class</th>
+            <th>Subject</th>
+            <th>Obtained</th>
+            <th>Total</th>
+            <th>%</th>
+            <th>Grade</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.StudentName</td>
+                <td>@r.ExamTitle</td>
+                <td>@r.ClassName</td>
+                <td>@r.SubjectName</td>
+                <td>@r.MarksObtained</td>
+                <td>@r.TotalMarks</td>
+                <td>
+                    @if (r.Percentage >= 80)
+                    {
+                        <span class="badge bg-success">@r.Percentage.ToString("F1")%</span>
+                    }
+                    else if (r.Percentage >= 60)
+                    {
+                        <span class="badge bg-warning text-dark">@r.Percentage.ToString("F1")%</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">@r.Percentage.ToString("F1")%</span>
+                    }
+                </td>
+                <td>@r.Grade</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No exam results recorded.</div>
+}

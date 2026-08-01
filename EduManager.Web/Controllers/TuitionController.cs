@@ -49,6 +49,13 @@ namespace EduManager.Web.Controllers
             return View(payments);
         }
 
+        public async Task<IActionResult> Receipt(Guid id)
+        {
+            var payment = await _paymentService.GetByIdAsync(id);
+            if (payment == null) return NotFound();
+            return View(payment);
+        }
+
         public IActionResult RecordPayment()
         {
             return View();

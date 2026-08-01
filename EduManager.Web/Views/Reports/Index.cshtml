@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<h1>Reports</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card shadow text-center">
+            <div class="card-body">
+                <h5 class="card-title">Attendance</h5>
+                <p class="card-text">Daily attendance records with filters.</p>
+                <a asp-action="Attendance" class="btn btn-primary">Open</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card shadow text-center">
+            <div class="card-body">
+                <h5 class="card-title">Fee Collection</h5>
+                <p class="card-text">Payments collected with total.</p>
+                <a asp-action="FeeCollection" class="btn btn-primary">Open</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card shadow text-center">
+            <div class="card-body">
+                <h5 class="card-title">Exam Performance</h5>
+                <p class="card-text">Student results across exams.</p>
+                <a asp-action="ExamPerformance" class="btn btn-primary">Open</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card shadow text-center">
+            <div class="card-body">
+                <h5 class="card-title">Expenses</h5>
+                <p class="card-text">Recorded expenses with total.</p>
+                <a asp-action="Expenses" class="btn btn-primary">Open</a>
+            </div>
+        </div>
+    </div>
+</div>

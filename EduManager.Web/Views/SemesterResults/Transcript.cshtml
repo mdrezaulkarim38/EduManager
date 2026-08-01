@@ -1,0 +1,56 @@
+@model TranscriptDto
+@{
+    ViewData["Title"] = "Transcript";
+}
+
+<h1>Transcript</h1>
+<hr />
+
+<div class="card shadow mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4"><strong>Student:</strong> @Model.StudentName</div>
+            <div class="col-md-4"><strong>ID:</strong> @Model.StudentIdNumber</div>
+            <div class="col-md-4"><strong>Program:</strong> @Model.ProgramName</div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-4"><strong>Total Credits:</strong> @Model.TotalCredits</div>
+            <div class="col-md-4"><strong>Total Grade Points:</strong> @Model.TotalGradePoints</div>
+            <div class="col-md-4"><strong>CGPA:</strong> <span class="badge bg-success fs-6">@Model.CGPA.ToString("F2")</span></div>
+        </div>
+    </div>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Term</th>
+            <th>Code</th>
+            <th>Course</th>
+            <th>Credits</th>
+            <th>Marks</th>
+            <th>Grade</th>
+            <th>Point</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.TermName</td>
+                <td>@item.CourseCode</td>
+                <td>@item.CourseName</td>
+                <td>@item.CreditHours</td>
+                <td>@item.MarksObtained</td>
+                <td><strong>@item.Grade</strong></td>
+                <td>@item.GradePoint</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">No published results for this student yet.</div>
+}

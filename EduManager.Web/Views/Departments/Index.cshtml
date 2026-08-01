@@ -1,0 +1,49 @@
+@model IEnumerable<DepartmentDto>
+@{
+    ViewData["Title"] = "Departments";
+}
+
+<h1>Departments</h1>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary" data-modal="true" data-title="Create Department">Create New Department</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Head</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model)
+        {
+            <tr>
+                <td>@d.Code</td>
+                <td>@d.Name</td>
+                <td>@d.HeadOfDepartmentName</td>
+                <td>@d.Description</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary"
+                       data-modal="true" data-title="Edit Department">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@d.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this department?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No departments found.</div>
+}
+
+<partial name="_ModalForm" />

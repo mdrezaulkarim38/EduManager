@@ -1,0 +1,42 @@
+@model SendMessageDto
+@{
+    ViewData["Title"] = "Compose Message";
+}
+
+<h1>Compose Message</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body">
+                <form asp-action="Compose" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ReceiverId" class="form-label">To</label>
+                        <select asp-for="ReceiverId" asp-items="ViewBag.Users" class="form-select">
+                            <option value="">-- Select Recipient --</option>
+                        </select>
+                        <span asp-validation-for="ReceiverId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Subject" class="form-label"></label>
+                        <input asp-for="Subject" class="form-control" />
+                        <span asp-validation-for="Subject" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Body" class="form-label"></label>
+                        <textarea asp-for="Body" class="form-control" rows="5"></textarea>
+                        <span asp-validation-for="Body" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Send</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

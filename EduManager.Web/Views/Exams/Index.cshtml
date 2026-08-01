@@ -1,0 +1,54 @@
+@model IEnumerable<ExamDto>
+@{
+    ViewData["Title"] = "Exams";
+}
+
+<h1>Exams</h1>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Exam</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Title</th>
+            <th>Type</th>
+            <th>Class</th>
+            <th>Subject</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Marks</th>
+            <th>Pass</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>@e.Title</td>
+                <td>@e.ExamType</td>
+                <td>@e.ClassName</td>
+                <td>@e.SubjectName</td>
+                <td>@e.ExamDate.ToString("yyyy-MM-dd")</td>
+                <td>@(e.StartTime?.ToString("hh\\:mm") ?? "-")</td>
+                <td>@e.TotalMarks</td>
+                <td>@e.PassMarks</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@e.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this exam?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No exams found.</div>
+}

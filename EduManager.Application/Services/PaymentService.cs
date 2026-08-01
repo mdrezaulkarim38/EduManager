@@ -24,34 +24,33 @@ namespace EduManager.Application.Services
 
         public async Task<IEnumerable<PaymentDto>> GetAllAsync()
         {
-            var payments = await _paymentRepository.GetAllAsync();
-            return payments.Select(p => new PaymentDto
-            {
-                Id = p.Id,
-                StudentId = p.StudentId,
-                StudentName = p.Student?.User?.FullName ?? "",
-                Amount = p.Amount,
-                PaymentDate = p.PaymentDate,
-                PaymentMethod = p.PaymentMethod,
-                ReceiptNumber = p.ReceiptNumber,
-                CollectedByName = p.CollectedBy?.User?.FullName
-            });
+            var payments = await _paymentRepository.GetAllAsync(
+                p => p.Student,
+                p => p.Student.User,
+                p => p.CollectedBy,
+                p => p.CollectedBy!.User);
+            return payments.Select(ToDto);
+        }
+
+        public async Task<PaymentDto?> GetByIdAsync(Guid id)
+        {
+            var payment = await _paymentRepository.GetByIdAsync(id,
+                p => p.Student,
+                p => p.Student.User,
+                p => p.CollectedBy,
+                p => p.CollectedBy!.User);
+            return payment == null ? null : ToDto(payment);
         }
 
         public async Task<IEnumerable<PaymentDto>> GetByStudentIdAsync(Guid studentId)
         {
-            var payments = await _paymentRepository.FindAsync(p => p.StudentId == studentId);
-            return payments.Select(p => new PaymentDto
-            {
-                Id = p.Id,
-                StudentId = p.StudentId,
-                StudentName = p.Student?.User?.FullName ?? "",
-                Amount = p.Amount,
-                PaymentDate = p.PaymentDate,
-                PaymentMethod = p.PaymentMethod,
-                ReceiptNumber = p.ReceiptNumber,
-                CollectedByName = p.CollectedBy?.User?.FullName
-            });
+            var payments = await _paymentRepository.FindAsync(
+                p => p.StudentId == studentId,
+                p => p.Student,
+                p => p.Student.User,
+                p => p.CollectedBy,
+                p => p.CollectedBy!.User);
+            return payments.Select(ToDto);
         }
 
         public async Task CreateAsync(CreatePaymentDto paymentDto, Guid collectedById)
@@ -80,6 +79,21 @@ namespace EduManager.Application.Services
                 await _feeRepository.UpdateAsync(fee);
                 break;
             }
+        }
+
+        private static PaymentDto ToDto(Payment p)
+        {
+            return new PaymentDto
+            {
+                Id = p.Id,
+                StudentId = p.StudentId,
+                StudentName = p.Student?.User?.FullName ?? "",
+                Amount = p.Amount,
+                PaymentDate = p.PaymentDate,
+                PaymentMethod = p.PaymentMethod,
+                ReceiptNumber = p.ReceiptNumber,
+                CollectedByName = p.CollectedBy?.User?.FullName
+            };
         }
     }
 }

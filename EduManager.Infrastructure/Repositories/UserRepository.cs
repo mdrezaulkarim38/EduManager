@@ -26,6 +26,9 @@ namespace EduManager.Infrastructure.Repositories
         public async Task<IEnumerable<User>> GetByRoleAsync(string role)
             => await _context.Users.Where(u => u.Role.ToString() == role).ToListAsync();
 
+        public async Task<IEnumerable<User>> GetByInstitutionAsync(Guid institutionId)
+            => await _context.Users.Where(u => u.InstitutionId == institutionId).ToListAsync();
+
         public async Task AddAsync(User user)
         {
             await _context.Users.AddAsync(user);

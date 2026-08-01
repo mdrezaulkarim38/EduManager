@@ -1,0 +1,53 @@
+@model IEnumerable<MockTestDto>
+@{
+    ViewData["Title"] = "Mock Tests";
+}
+
+<h1>Mock Tests</h1>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create Mock Test</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Title</th>
+            <th>Batch</th>
+            <th>Subject</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Pass</th>
+            <th>Results</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td>@m.Title</td>
+                <td>@m.BatchName</td>
+                <td>@m.SubjectName</td>
+                <td>@m.TestDate.ToString("yyyy-MM-dd")</td>
+                <td>@m.TotalMarks</td>
+                <td>@m.PassMarks</td>
+                <td>@m.ResultCount</td>
+                <td>
+                    <a asp-action="Results" asp-route-id="@m.Id" class="btn btn-sm btn-outline-success">Marks</a>
+                    <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@m.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this mock test?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No mock tests found.</div>
+}

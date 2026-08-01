@@ -1,95 +1,412 @@
 ﻿<!DOCTYPE html>
+@using EduManager.Domain.Enums
+@inject EduManager.Application.Interfaces.Services.IInstitutionService InstitutionService
+@{
+    var institution = await InstitutionService.GetAsync();
+    var institutionType = institution?.Type ?? InstitutionType.School;
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - EduManager</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="shortcut icon" type="image/x-icon" href="~/assets/img/favicon.png" />
+
+    <link rel="stylesheet" href="~/assets/plugins/select2/css/select2.min.css">
+    <link rel="stylesheet" href="~/assets/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/assets/css/animate.css" />
+    <link rel="stylesheet" href="~/assets/css/dataTables.bootstrap4.min.css"/>
+    <link rel="stylesheet" href="~/assets/plugins/fontawesome/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="~/assets/plugins/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="~/assets/css/style.css" />
+    <link rel="stylesheet" href="~/dist/themes/default/style.min.css" />
+    <link href="~/css/toastr.min.css" rel="stylesheet" />
+    <style>
+        .flatpickr-calendar { font-size: 12px !important; max-width: 220px !important; }
+        .flatpickr-day, .flatpickr-weekday { padding: 4px !important; width: 28px !important; height: 28px !important; line-height: 28px !important; }
+        .flatpickr-months { font-size: 13px !important; }
+        .flatpickr-month { height: 28px !important; line-height: 28px !important; }
+        .flatpickr-current-month input.cur-year { font-size: 12px !important; height: 24px !important; width: 50px !important; }
+        .flatpickr-current-month .flatpickr-monthDropdown-months { font-size: 12px !important; height: 24px !important; }
+        .flatpickr-time { font-size: 12px !important; }
+
+        .header #toggle_btn .bar-icon span,
+        .header #mobile_btn .bar-icon span { background-color: #ff9f43; }
+
+        .sidebar-menu>ul>li.menu-title {
+            color: #637381;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            padding: 15px 15px 5px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar .sidebar-menu>ul>li>a i.feather,
+        .sidebar .sidebar-menu>ul>li>a i.fas,
+        .sidebar .sidebar-menu>ul>li>a i.far {
+            width: 22px;
+            text-align: center;
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .user-menu.nav { float: right; margin: 0; }
+
+        .sidebar { background: #fff; }
+        .sidebar .sidebar-menu>ul>li>a { font-weight: 600; }
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-primary border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">EduManager</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        @if (Context.Session.GetInt32("UserId") != null)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Students" asp-action="Index">Students</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Classes" asp-action="Index">Classes</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Tuition" asp-action="Index">Tuition Fees</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Attendance" asp-action="Index">Attendance</a>
-                            </li>
-                        }
-                    </ul>
-                    <ul class="navbar-nav">
-                        @if (Context.Session.GetInt32("UserId") != null)
-                        {
-                            <li class="nav-item">
-                                <span class="nav-link text-light">@Context.Session.GetString("FullName") (@Context.Session.GetString("Role"))</span>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-light btn-sm nav-link">Logout</button>
+    <div class="main-wrapper">
+
+        @if (Context.Session.GetInt32("UserId") != null)
+        {
+            <div class="header">
+                <div class="header-left">
+                    <a href="javascript:void(0)" id="mobile_btn" class="mobile_btn">
+                        <span class="bar-icon"><span></span><span></span><span></span></span>
+                    </a>
+                    <a href="javascript:void(0)" id="toggle_btn">
+                        <span class="bar-icon"><span></span><span></span><span></span></span>
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" class="logo">
+                        <img src="~/assets/img/logo.png" alt="EduManager" />
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" class="logo logo-small">
+                        <img src="~/assets/img/logo-small.png" alt="EduManager" />
+                    </a>
+                </div>
+                <ul class="nav user-menu">
+                    <li class="nav-item dropdown has-arrow main-drop">
+                        <a href="javascript:void(0)" class="dropdown-toggle nav-link userset" data-bs-toggle="dropdown">
+                            <span class="user-info">
+                                <span class="user-name">@Context.Session.GetString("FullName")</span>
+                                <span class="text-muted small">@Context.Session.GetString("Role")</span>
+                            </span>
+                            <span class="user-img">
+                                <span class="status"></span>
+                            </span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end menu-drop-user">
+                            <div class="profilename">
+                                <div class="profileset">
+                                    <div class="profile-head">
+                                        <h6>@Context.Session.GetString("FullName")</h6>
+                                        <h5>@Context.Session.GetString("Role")</h5>
+                                    </div>
+                                </div>
+                                <hr class="m-0" />
+                                <a class="dropdown-item" asp-controller="SystemSettings" asp-action="Index">
+                                    <i class="fas fa-cog"></i> Settings
+                                </a>
+                                <form asp-controller="Auth" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item logout w-100 text-start">
+                                        <i class="fas fa-sign-out-alt"></i> Logout
+                                    </button>
                                 </form>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-inner slimscroll">
+                    <div class="sidebar-menu">
+                        <ul id="sidebar-menu">
+                            <li class="menu-title">Main</li>
+                            <li>
+                                <a asp-controller="Dashboard" asp-action="Index" class="@(currentController == "Dashboard" ? "active" : "")">
+                                    <i class="fas fa-tachometer-alt"></i> <span>Dashboard</span>
+                                </a>
                             </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Auth" asp-action="Login">Login</a>
+                            <li>
+                                <a asp-controller="Students" asp-action="Index" class="@(currentController == "Students" ? "active" : "")">
+                                    <i class="fas fa-users"></i> <span>Students</span>
+                                </a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Auth" asp-action="Register">Register</a>
+
+                            @if (institutionType == InstitutionType.School)
+                            {
+                                <li class="menu-title">School</li>
+                                <li>
+                                    <a asp-controller="Classes" asp-action="Index" class="@(currentController == "Classes" ? "active" : "")">
+                                        <i class="fas fa-school"></i> <span>Classes</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Tuition" asp-action="Index" class="@(currentController == "Tuition" ? "active" : "")">
+                                        <i class="fas fa-money-bill-wave"></i> <span>Tuition Fees</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Attendance" asp-action="Index" class="@(currentController == "Attendance" ? "active" : "")">
+                                        <i class="fas fa-calendar-check"></i> <span>Attendance</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Exams" asp-action="Index" class="@(currentController == "Exams" ? "active" : "")">
+                                        <i class="fas fa-file-alt"></i> <span>Exams</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Results" asp-action="Index" class="@(currentController == "Results" ? "active" : "")">
+                                        <i class="fas fa-award"></i> <span>Exam Results</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Assignments" asp-action="Index" class="@(currentController == "Assignments" ? "active" : "")">
+                                        <i class="fas fa-clipboard-list"></i> <span>Assignments</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="ClassRoutines" asp-action="Index" class="@(currentController == "ClassRoutines" ? "active" : "")">
+                                        <i class="fas fa-clock"></i> <span>Routines</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Guardians" asp-action="Index" class="@(currentController == "Guardians" ? "active" : "")">
+                                        <i class="fas fa-user-shield"></i> <span>Guardians</span>
+                                    </a>
+                                </li>
+                            }
+
+                            @if (institutionType == InstitutionType.University)
+                            {
+                                <li class="menu-title">University</li>
+                                <li>
+                                    <a asp-controller="Departments" asp-action="Index" class="@(currentController == "Departments" ? "active" : "")">
+                                        <i class="fas fa-building"></i> <span>Departments</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Programs" asp-action="Index" class="@(currentController == "Programs" ? "active" : "")">
+                                        <i class="fas fa-book-open"></i> <span>Programs</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Courses" asp-action="Index" class="@(currentController == "Courses" ? "active" : "")">
+                                        <i class="fas fa-book"></i> <span>Courses</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="AcademicTerms" asp-action="Index" class="@(currentController == "AcademicTerms" ? "active" : "")">
+                                        <i class="fas fa-calendar-alt"></i> <span>Terms</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Enrollments" asp-action="Index" class="@(currentController == "Enrollments" ? "active" : "")">
+                                        <i class="fas fa-user-plus"></i> <span>Enrollments</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="CourseEnrollments" asp-action="Index" class="@(currentController == "CourseEnrollments" ? "active" : "")">
+                                        <i class="fas fa-edit"></i> <span>Course Enroll</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="SemesterResults" asp-action="Index" class="@(currentController == "SemesterResults" ? "active" : "")">
+                                        <i class="fas fa-chart-line"></i> <span>Semester Results</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="GradingSchemes" asp-action="Index" class="@(currentController == "GradingSchemes" ? "active" : "")">
+                                        <i class="fas fa-percentage"></i> <span>Grading</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Tuition" asp-action="Index" class="@(currentController == "Tuition" ? "active" : "")">
+                                        <i class="fas fa-credit-card"></i> <span>Payments</span>
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="menu-title">Coaching</li>
+                            <li class="submenu">
+                                <a href="javascript:void(0);">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    <span>Coaching Modules</span>
+                                    <span class="menu-arrow"></span>
+                                </a>
+                                <ul>
+                                    <li>
+                                        <a asp-controller="Batches" asp-action="Index" class="@(currentController == "Batches" ? "active" : "")">
+                                            <span>Batches</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="BatchFeePlans" asp-action="Index" class="@(currentController == "BatchFeePlans" ? "active" : "")">
+                                            <span>Batch Fees</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="MockTests" asp-action="Index" class="@(currentController == "MockTests" ? "active" : "")">
+                                            <span>Mock Tests</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="BatchRoutines" asp-action="Index" class="@(currentController == "BatchRoutines" ? "active" : "")">
+                                            <span>Batch Routines</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="Notifications" asp-action="Index" class="@(currentController == "Notifications" ? "active" : "")">
+                                            <span>Notifications</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="Tuition" asp-action="Index" class="@(currentController == "Tuition" ? "active" : "")">
+                                            <span>Payments</span>
+                                        </a>
+                                    </li>
+                                </ul>
                             </li>
-                        }
-                    </ul>
+
+                            <li class="menu-title">Communication</li>
+                            <li>
+                                <a asp-controller="Messages" asp-action="Index" class="@(currentController == "Messages" ? "active" : "")">
+                                    <i class="fas fa-envelope"></i> <span>Messages</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="Notices" asp-action="Index" class="@(currentController == "Notices" ? "active" : "")">
+                                    <i class="fas fa-bullhorn"></i> <span>Notices</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="Events" asp-action="Index" class="@(currentController == "Events" ? "active" : "")">
+                                    <i class="fas fa-calendar"></i> <span>Events</span>
+                                </a>
+                            </li>
+
+                            <li class="menu-title">Administration</li>
+                            <li>
+                                <a asp-controller="Expenses" asp-action="Index" class="@(currentController == "Expenses" ? "active" : "")">
+                                    <i class="fas fa-shopping-cart"></i> <span>Expenses</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="Documents" asp-action="Index" class="@(currentController == "Documents" ? "active" : "")">
+                                    <i class="fas fa-folder-open"></i> <span>Documents</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="Certificates" asp-action="Index" class="@(currentController == "Certificates" ? "active" : "")">
+                                    <i class="fas fa-certificate"></i> <span>Certificates</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="Reports" asp-action="Index" class="@(currentController == "Reports" ? "active" : "")">
+                                    <i class="fas fa-chart-bar"></i> <span>Reports</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="AcademicYears" asp-action="Index" class="@(currentController == "AcademicYears" ? "active" : "")">
+                                    <i class="fas fa-calendar-alt"></i> <span>Academic Years</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a asp-controller="SystemSettings" asp-action="Index" class="@(currentController == "SystemSettings" ? "active" : "")">
+                                    <i class="fas fa-cog"></i> <span>Settings</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        @if (TempData["Success"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @TempData["Success"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
         }
-        @if (TempData["Error"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                @TempData["Error"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+
+        <div class="page-wrapper">
+            <div class="content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                <main role="main" class="pb-3">
+                    @RenderBody()
+                </main>
             </div>
-        }
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+            <footer class="border-top footer text-muted">
+                <div class="container-fluid py-3">
+                    &copy; 2026 - EduManager - School &amp; University &amp; Coaching Management System
+                </div>
+            </footer>
+        </div>
+
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - EduManager - School & Tuition Management System
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/assets/js/jquery-3.6.0.min.js"></script>
+    <script src="~/assets/js/feather.min.js"></script>
+    <script src="~/assets/js/jquery.slimscroll.min.js"></script>
+    <script src="~/assets/js/jquery.dataTables.min.js"></script>
+    <script src="~/assets/js/dataTables.bootstrap4.min.js"></script>
+    <script src="~/assets/plugins/select2/js/select2.min.js"></script>
+    <script src="~/assets/js/bootstrap.bundle.min.js"></script>
+    <script src="~/assets/plugins/apexchart/chart-data.js"></script>
+    <script src="~/assets/plugins/apexchart/apexcharts.min.js"></script>
+    <script src="~/assets/plugins/sweetalert/sweetalert2.all.min.js"></script>
+    <script src="~/assets/plugins/sweetalert/sweetalerts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="~/assets/js/script.js"></script>
+    <script src="~/js/toastr.min.js"></script>
+    <script src="~/dist/jstree.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('.select2').select2({
+                allowClear: true,
+                width: '100%'
+            });
+
+            flatpickr("#datePicker", {
+                dateFormat: "Y-m-d",
+                allowInput: true
+            });
+
+            @if (TempData["SuccessMessageSweet"] != null)
+            {
+                var message = System.Web.HttpUtility.JavaScriptStringEncode(TempData["SuccessMessageSweet"]?.ToString() ?? "");
+                <text>
+                    Swal.fire({ icon: 'success', title: 'Success', text: '@message', confirmButtonText: 'OK' });
+                </text>
+            }
+
+            @if (TempData["ErrorMessageSweet"] != null)
+            {
+                var message = System.Web.HttpUtility.JavaScriptStringEncode(TempData["ErrorMessageSweet"]?.ToString() ?? "");
+                <text>
+                    Swal.fire({ icon: 'error', title: 'Error', text: '@message', confirmButtonText: 'OK' });
+                </text>
+            }
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                var message = System.Web.HttpUtility.JavaScriptStringEncode(TempData["SuccessMessage"]?.ToString() ?? "");
+                <text>toastr.success('@message');</text>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                var message = System.Web.HttpUtility.JavaScriptStringEncode(TempData["ErrorMessage"]?.ToString() ?? "");
+                <text>toastr.error('@message');</text>
+            }
+        });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

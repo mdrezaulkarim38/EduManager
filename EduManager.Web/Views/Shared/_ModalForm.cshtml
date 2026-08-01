@@ -1,0 +1,67 @@
+<div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="formModalLabel">Form</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="formModalBody"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var formModalInstance = null;
+
+    function getFormModal() {
+        var el = document.getElementById('formModal');
+        if (el && !formModalInstance) {
+            formModalInstance = new bootstrap.Modal(el);
+        }
+        return formModalInstance;
+    }
+
+    function openFormModal(url, title) {
+        $('#formModalLabel').text(title);
+        $('#formModalBody').html('<div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>');
+        getFormModal().show();
+        $('#formModalBody').load(url, function () {
+            $('.select2', $('#formModalBody')).select2({ allowClear: true, width: '100%' });
+            if ($('#formModalBody #datePicker').length) {
+                flatpickr('#formModalBody #datePicker', { dateFormat: 'Y-m-d', allowInput: true });
+            }
+        });
+    }
+
+    $(document).on('click', 'a[data-modal]', function (e) {
+        e.preventDefault();
+        openFormModal($(this).attr('href'), $(this).attr('data-title') || 'Form');
+    });
+
+    $(document).on('submit', '#formModal form', function (e) {
+        e.preventDefault();
+        var $form = $(this);
+        var $btn = $form.find('button[type="submit"]').prop('disabled', true);
+        $.ajax({
+            url: $form.attr('action'),
+            method: 'POST',
+            data: $form.serialize()
+        }).done(function (res) {
+            if (typeof res === 'string') {
+                $('#formModalBody').html(res);
+                $('.select2', $('#formModalBody')).select2({ allowClear: true, width: '100%' });
+                if ($('#formModalBody #datePicker').length) {
+                    flatpickr('#formModalBody #datePicker', { dateFormat: 'Y-m-d', allowInput: true });
+                }
+            } else if (res && res.success) {
+                if (typeof toastr !== 'undefined') toastr.success(res.message);
+                getFormModal().hide();
+                setTimeout(function () { window.location.reload(); }, 600);
+            }
+            $btn.prop('disabled', false);
+        }).fail(function () {
+            $btn.prop('disabled', false);
+            if (typeof toastr !== 'undefined') toastr.error('Something went wrong. Please try again.');
+        });
+    });
+</script>

@@ -30,11 +30,17 @@ namespace EduManager.Application.Services
                 Email = user.Email,
                 Role = user.Role,
                 Phone = user.Phone,
-                Address = user.Address
+                Address = user.Address,
+                InstitutionId = user.InstitutionId
             };
         }
 
         public async Task<bool> RegisterAsync(RegisterDto registerDto)
+        {
+            return await CreateUserAsync(registerDto, null);
+        }
+
+        public async Task<bool> CreateUserAsync(RegisterDto registerDto, Guid? institutionId)
         {
             var existingUser = await _userRepository.GetByEmailAsync(registerDto.Email);
             if (existingUser != null) return false;
@@ -46,7 +52,8 @@ namespace EduManager.Application.Services
                 PasswordHash = HashPassword(registerDto.Password),
                 Role = registerDto.Role,
                 Phone = registerDto.Phone,
-                Address = registerDto.Address
+                Address = registerDto.Address,
+                InstitutionId = institutionId
             };
 
             await _userRepository.AddAsync(user);
@@ -56,18 +63,6 @@ namespace EduManager.Application.Services
                 var student = new Student { UserId = user.Id };
                 var studentRepo = _userRepository as IStudentRepository;
                 if (studentRepo != null) await studentRepo.AddAsync(student);
-            }
-            else if (user.Role == UserRole.Teacher)
-            {
-                var teacher = new Teacher { UserId = user.Id };
-            }
-            else if (user.Role == UserRole.Accountant)
-            {
-                var accountant = new Accountant { UserId = user.Id };
-            }
-            else if (user.Role == UserRole.OfficeAssistant)
-            {
-                var assistant = new OfficeAssistant { UserId = user.Id };
             }
 
             return true;

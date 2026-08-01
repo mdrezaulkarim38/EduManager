@@ -1,0 +1,53 @@
+@model PaymentDto
+@{
+    ViewData["Title"] = "Payment Receipt";
+}
+
+<div class="text-end mb-3 d-print-none">
+    <button type="button" onclick="window.print()" class="btn btn-primary">Print Receipt</button>
+    <a asp-action="Payments" class="btn btn-secondary">Back to Payments</a>
+</div>
+
+<div class="card shadow mx-auto" style="max-width: 600px;">
+    <div class="card-body p-4">
+        <div class="text-center border-bottom pb-3 mb-3">
+            <h3 class="mb-0">Payment Receipt</h3>
+            <small class="text-muted">EduManager</small>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-6">
+                <strong>Receipt No:</strong><br />
+                @Model.ReceiptNumber
+            </div>
+            <div class="col-6 text-end">
+                <strong>Date:</strong><br />
+                @Model.PaymentDate.ToString("yyyy-MM-dd HH:mm")
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <tr>
+                <td style="width: 40%;"><strong>Student</strong></td>
+                <td>@Model.StudentName</td>
+            </tr>
+            <tr>
+                <td><strong>Amount</strong></td>
+                <td>@Model.Amount.ToString("C")</td>
+            </tr>
+            <tr>
+                <td><strong>Payment Method</strong></td>
+                <td>@Model.PaymentMethod</td>
+            </tr>
+            <tr>
+                <td><strong>Collected By</strong></td>
+                <td>@Model.CollectedByName</td>
+            </tr>
+        </table>
+
+        <div class="text-center text-muted mt-4">
+            <small>Thank you for your payment.</small><br />
+            <small>This is a computer-generated receipt.</small>
+        </div>
+    </div>
+</div>

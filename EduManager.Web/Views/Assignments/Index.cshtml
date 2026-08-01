@@ -1,0 +1,54 @@
+@model IEnumerable<AssignmentDto>
+@{
+    ViewData["Title"] = "Assignments";
+}
+
+<h1>Assignments</h1>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New Assignment</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Title</th>
+            <th>Class</th>
+            <th>Subject</th>
+            <th>Teacher</th>
+            <th>Due Date</th>
+            <th>Marks</th>
+            <th>Submissions</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@a.Title</td>
+                <td>@a.ClassName</td>
+                <td>@a.SubjectName</td>
+                <td>@a.TeacherName</td>
+                <td>@a.DueDate.ToString("yyyy-MM-dd")</td>
+                <td>@a.MaxMarks</td>
+                <td>
+                    <a asp-action="Submissions" asp-route-assignmentId="@a.Id">@a.SubmissionCount</a>
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this assignment?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No assignments found.</div>
+}

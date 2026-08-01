@@ -19,6 +19,7 @@
             <th>Date</th>
             <th>Method</th>
             <th>Collected By</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -31,6 +32,9 @@
                 <td>@payment.PaymentDate.ToShortDateString()</td>
                 <td>@payment.PaymentMethod</td>
                 <td>@payment.CollectedByName</td>
+                <td>
+                    <a asp-action="Receipt" asp-route-id="@payment.Id" class="btn btn-sm btn-outline-primary">Receipt</a>
+                </td>
             </tr>
         }
     </tbody>

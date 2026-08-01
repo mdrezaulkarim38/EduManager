@@ -20,6 +20,8 @@ namespace EduManager.Infrastructure.Auth
             httpContext.Session.SetString("FullName", session.FullName);
             httpContext.Session.SetString("Email", session.Email);
             httpContext.Session.SetString("Role", session.Role);
+            if (session.InstitutionId.HasValue)
+                httpContext.Session.SetString("InstitutionId", session.InstitutionId.Value.ToString());
         }
 
         public UserSession? GetUserSession()
@@ -32,12 +34,18 @@ namespace EduManager.Infrastructure.Auth
 
             if (!Guid.TryParse(userIdStr, out var userId)) return null;
 
+            Guid? institutionId = null;
+            var institutionIdStr = httpContext.Session.GetString("InstitutionId");
+            if (!string.IsNullOrEmpty(institutionIdStr) && Guid.TryParse(institutionIdStr, out var parsedInstitutionId))
+                institutionId = parsedInstitutionId;
+
             return new UserSession
             {
                 UserId = userId,
                 FullName = httpContext.Session.GetString("FullName") ?? "",
                 Email = httpContext.Session.GetString("Email") ?? "",
-                Role = httpContext.Session.GetString("Role") ?? ""
+                Role = httpContext.Session.GetString("Role") ?? "",
+                InstitutionId = institutionId
             };
         }
 

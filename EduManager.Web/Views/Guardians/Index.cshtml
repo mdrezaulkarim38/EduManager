@@ -1,0 +1,55 @@
+@model IEnumerable<GuardianDto>
+@{
+    ViewData["Title"] = "Guardians";
+}
+
+<h1>Guardians</h1>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Add Guardian</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>Relation</th>
+            <th>Student</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Primary</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var g in Model)
+        {
+            <tr>
+                <td>@g.Name</td>
+                <td>@g.Relation</td>
+                <td>@g.StudentName</td>
+                <td>@g.Phone</td>
+                <td>@g.Email</td>
+                <td>
+                    @if (g.IsPrimary)
+                    {
+                        <span class="badge bg-success">Primary</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@g.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this guardian?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No guardians found.</div>
+}

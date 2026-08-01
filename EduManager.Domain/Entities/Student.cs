@@ -16,5 +16,8 @@ namespace EduManager.Domain.Entities
         public ICollection<AssignmentSubmission> AssignmentSubmissions { get; set; } = new List<AssignmentSubmission>();
         public ICollection<Document> Documents { get; set; } = new List<Document>();
         public ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
+        public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
+        public ICollection<SemesterResult> SemesterResults { get; set; } = new List<SemesterResult>();
+        public ICollection<MockTestResult> MockTestResults { get; set; } = new List<MockTestResult>();
     }
 }

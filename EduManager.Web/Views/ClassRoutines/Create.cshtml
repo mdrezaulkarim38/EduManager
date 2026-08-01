@@ -1,0 +1,76 @@
+@model CreateClassRoutineDto
+@{
+    ViewData["Title"] = "Add Routine Entry";
+}
+
+<h1>Add Routine Entry</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ClassId" class="form-label">Class</label>
+                        <select asp-for="ClassId" asp-items="ViewBag.Classes" class="form-select">
+                            <option value="">-- Select Class --</option>
+                        </select>
+                        <span asp-validation-for="ClassId" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DayOfWeek" class="form-label"></label>
+                            <select asp-for="DayOfWeek" class="form-select">
+                                @foreach (var day in new[] { "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" })
+                                {
+                                    <option value="@day">@day</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PeriodNumber" class="form-label"></label>
+                            <input asp-for="PeriodNumber" type="number" class="form-control" min="1" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="SubjectId" class="form-label">Subject</label>
+                        <select asp-for="SubjectId" asp-items="ViewBag.Subjects" class="form-select">
+                            <option value="">-- Select Subject --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TeacherId" class="form-label">Teacher</label>
+                        <select asp-for="TeacherId" asp-items="ViewBag.Teachers" class="form-select">
+                            <option value="">-- Select Teacher --</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="StartTime" class="form-label"></label>
+                            <input asp-for="StartTime" type="time" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="EndTime" class="form-label"></label>
+                            <input asp-for="EndTime" type="time" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="RoomNumber" class="form-label"></label>
+                        <input asp-for="RoomNumber" class="form-control" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

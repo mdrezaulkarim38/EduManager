@@ -1,0 +1,79 @@
+@model IEnumerable<ResultDto>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Results";
+}
+
+<h1>Results</h1>
+<hr />
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="examId" asp-items="ViewBag.Exams" class="form-select">
+            <option value="">-- All Exams --</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Filter</button>
+    </div>
+</form>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Record Result</a>
+</p>
+
+@if (ViewBag.SelectedExamId != null)
+{
+    <form asp-action="Publish" asp-route-examId="@ViewBag.SelectedExamId" method="post" class="mb-3"
+          onsubmit="return confirm('Publish all draft results for this exam?');">
+        <button type="submit" class="btn btn-outline-success">Publish All For Exam</button>
+    </form>
+}
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Student</th>
+            <th>Exam</th>
+            <th>Marks</th>
+            <th>Grade</th>
+            <th>Point</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.StudentName</td>
+                <td>@r.ExamTitle</td>
+                <td>@r.MarksObtained</td>
+                <td><strong>@r.Grade</strong></td>
+                <td>@r.GradePoint</td>
+                <td>
+                    @if (r.IsPublished)
+                    {
+                        <span class="badge bg-success">Published</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Draft</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this result?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No results found.</div>
+}

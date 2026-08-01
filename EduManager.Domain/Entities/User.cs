@@ -13,6 +13,9 @@ namespace EduManager.Domain.Entities
         public DateTime? DateOfBirth { get; set; }
         public string? Gender { get; set; }
 
+        public Guid? InstitutionId { get; set; }
+        public Institution? Institution { get; set; }
+
         public Student? Student { get; set; }
         public Teacher? Teacher { get; set; }
         public Accountant? Accountant { get; set; }

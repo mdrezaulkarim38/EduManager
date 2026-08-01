@@ -1,46 +1,271 @@
+@model DashboardStatsDto
+@using EduManager.Domain.Enums
 @{
     ViewData["Title"] = "Dashboard";
+    var type = Model.InstitutionType;
 }
 
 <h1>Welcome, @ViewBag.UserName</h1>
-<p class="lead">Role: @ViewBag.UserRole</p>
+<p class="lead">
+    @Model.InstitutionName - @type
+    <span class="badge bg-secondary ms-2">@ViewBag.UserRole</span>
+</p>
 <hr />
 
-<div class="row">
-    <div class="col-md-3 mb-4">
-        <div class="card text-white bg-primary">
-            <div class="card-body">
-                <h5 class="card-title">Students</h5>
-                <p class="card-text display-6">Manage</p>
-                <a asp-controller="Students" asp-action="Index" class="text-white">View Details &raquo;</a>
+@if (type == InstitutionType.School || type == InstitutionType.Coaching || type == InstitutionType.University)
+{
+    <div class="row">
+        @if (type == InstitutionType.School)
+        {
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Students</h5>
+                        <p class="card-text display-6">@Model.StudentCount</p>
+                        <a asp-controller="Students" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
             </div>
-        </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Fee Collected</h5>
+                        <p class="card-text display-6">@Model.TotalCollected.ToString("C0")</p>
+                        <a asp-controller="Tuition" asp-action="Payments" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h5 class="card-title">Present Today</h5>
+                        <p class="card-text display-6">@Model.PresentToday/@Model.TodayAttendance</p>
+                        <a asp-controller="Attendance" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">Classes</h5>
+                        <p class="card-text display-6">@Model.ClassCount</p>
+                        <a asp-controller="Classes" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-secondary">
+                    <div class="card-body">
+                        <h5 class="card-title">Teachers</h5>
+                        <p class="card-text display-6">@Model.TeacherCount</p>
+                        <a asp-controller="Exams" asp-action="Index" class="text-white">Exams &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-dark">
+                    <div class="card-body">
+                        <h5 class="card-title">Expenses</h5>
+                        <p class="card-text display-6">@Model.TotalExpenses.ToString("C0")</p>
+                        <a asp-controller="Expenses" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-danger">
+                    <div class="card-body">
+                        <h5 class="card-title">Exams</h5>
+                        <p class="card-text display-6">@Model.ExamCount</p>
+                        <a asp-controller="Exams" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card border-primary">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">Reports</h5>
+                        <p class="card-text display-6 text-primary">@Model.PaymentCount</p>
+                        <a asp-controller="Reports" asp-action="Index" class="text-primary">Open Reports &raquo;</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (type == InstitutionType.University)
+        {
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Students</h5>
+                        <p class="card-text display-6">@Model.StudentCount</p>
+                        <a asp-controller="Students" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Departments</h5>
+                        <p class="card-text display-6">@Model.DepartmentCount</p>
+                        <a asp-controller="Departments" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h5 class="card-title">Programs</h5>
+                        <p class="card-text display-6">@Model.ProgramCount</p>
+                        <a asp-controller="Programs" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">Courses</h5>
+                        <p class="card-text display-6">@Model.CourseCount</p>
+                        <a asp-controller="Courses" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-secondary">
+                    <div class="card-body">
+                        <h5 class="card-title">Active Enrollments</h5>
+                        <p class="card-text display-6">@Model.ActiveEnrollments</p>
+                        <a asp-controller="Enrollments" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-dark">
+                    <div class="card-body">
+                        <h5 class="card-title">Teachers</h5>
+                        <p class="card-text display-6">@Model.TeacherCount</p>
+                        <a asp-controller="SemesterResults" asp-action="Index" class="text-white">Results &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-danger">
+                    <div class="card-body">
+                        <h5 class="card-title">Fee Collected</h5>
+                        <p class="card-text display-6">@Model.TotalCollected.ToString("C0")</p>
+                        <a asp-controller="Tuition" asp-action="Payments" class="text-white">Payments &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card border-primary">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">Reports</h5>
+                        <p class="card-text display-6 text-primary">@Model.PaymentCount</p>
+                        <a asp-controller="Reports" asp-action="Index" class="text-primary">Open Reports &raquo;</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (type == InstitutionType.Coaching)
+        {
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Students</h5>
+                        <p class="card-text display-6">@Model.StudentCount</p>
+                        <a asp-controller="Students" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Batches</h5>
+                        <p class="card-text display-6">@Model.BatchCount</p>
+                        <a asp-controller="Batches" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h5 class="card-title">Mock Tests</h5>
+                        <p class="card-text display-6">@Model.MockTestCount</p>
+                        <a asp-controller="MockTests" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">Fee Collected</h5>
+                        <p class="card-text display-6">@Model.TotalCollected.ToString("C0")</p>
+                        <a asp-controller="Tuition" asp-action="Payments" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-secondary">
+                    <div class="card-body">
+                        <h5 class="card-title">Teachers</h5>
+                        <p class="card-text display-6">@Model.TeacherCount</p>
+                        <a asp-controller="Batches" asp-action="Index" class="text-white">Batches &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-dark">
+                    <div class="card-body">
+                        <h5 class="card-title">Expenses</h5>
+                        <p class="card-text display-6">@Model.TotalExpenses.ToString("C0")</p>
+                        <a asp-controller="Expenses" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card text-white bg-danger">
+                    <div class="card-body">
+                        <h5 class="card-title">Notifications</h5>
+                        <p class="card-text display-6">@Model.MockTestCount</p>
+                        <a asp-controller="Notifications" asp-action="Index" class="text-white">View Details &raquo;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card border-primary">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">Reports</h5>
+                        <p class="card-text display-6 text-primary">@Model.PaymentCount</p>
+                        <a asp-controller="Reports" asp-action="Index" class="text-primary">Open Reports &raquo;</a>
+                    </div>
+                </div>
+            </div>
+        }
     </div>
-    <div class="col-md-3 mb-4">
-        <div class="card text-white bg-success">
-            <div class="card-body">
-                <h5 class="card-title">Tuition Fees</h5>
-                <p class="card-text display-6">Track</p>
-                <a asp-controller="Tuition" asp-action="Index" class="text-white">View Details &raquo;</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-4">
-        <div class="card text-white bg-warning">
-            <div class="card-body">
-                <h5 class="card-title">Attendance</h5>
-                <p class="card-text display-6">Record</p>
-                <a asp-controller="Attendance" asp-action="Index" class="text-white">View Details &raquo;</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-4">
-        <div class="card text-white bg-info">
-            <div class="card-body">
-                <h5 class="card-title">Classes</h5>
-                <p class="card-text display-6">Manage</p>
-                <a asp-controller="Classes" asp-action="Index" class="text-white">View Details &raquo;</a>
-            </div>
-        </div>
+}
+
+<div class="card shadow mt-2">
+    <div class="card-body">
+        <h5>Quick Links</h5>
+        <a asp-controller="Students" asp-action="Index" class="btn btn-outline-primary btn-sm">Students</a>
+        @if (type == InstitutionType.School)
+        {
+            <a asp-controller="Attendance" asp-action="Index" class="btn btn-outline-primary btn-sm">Attendance</a>
+            <a asp-controller="Exams" asp-action="Index" class="btn btn-outline-primary btn-sm">Exams</a>
+            <a asp-controller="Results" asp-action="Index" class="btn btn-outline-primary btn-sm">Results</a>
+        }
+        @if (type == InstitutionType.University)
+        {
+            <a asp-controller="SemesterResults" asp-action="Index" class="btn btn-outline-primary btn-sm">Semester Results</a>
+            <a asp-controller="Enrollments" asp-action="Index" class="btn btn-outline-primary btn-sm">Enrollments</a>
+        }
+        @if (type == InstitutionType.Coaching)
+        {
+            <a asp-controller="MockTests" asp-action="Index" class="btn btn-outline-primary btn-sm">Mock Tests</a>
+            <a asp-controller="BatchRoutines" asp-action="Index" class="btn btn-outline-primary btn-sm">Routines</a>
+        }
+        <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-primary btn-sm">Reports</a>
+        <a asp-controller="Institution" asp-action="Index" class="btn btn-outline-primary btn-sm">Settings</a>
     </div>
 </div>

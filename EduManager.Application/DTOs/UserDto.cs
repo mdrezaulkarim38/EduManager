@@ -10,5 +10,6 @@ namespace EduManager.Application.DTOs
         public UserRole Role { get; set; }
         public string? Phone { get; set; }
         public string? Address { get; set; }
+        public Guid? InstitutionId { get; set; }
     }
 }

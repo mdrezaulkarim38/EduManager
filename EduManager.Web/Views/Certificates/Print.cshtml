@@ -1,0 +1,40 @@
+@model CertificateDto
+@{
+    ViewData["Title"] = "Certificate";
+}
+
+<div class="text-end mb-3 d-print-none">
+    <button type="button" onclick="window.print()" class="btn btn-primary">Print Certificate</button>
+    <a asp-action="Index" class="btn btn-secondary">Back to Certificates</a>
+</div>
+
+<div class="card shadow mx-auto" style="max-width: 700px;">
+    <div class="card-body p-5 text-center">
+        <h2 class="mb-4">EduManager</h2>
+        <h3 class="text-uppercase mb-1">@Model.CertificateType Certificate</h3>
+        <p class="text-muted mb-4">Certificate No: @Model.CertificateNumber</p>
+
+        <div class="py-4">
+            <p class="mb-0">This is to certify that</p>
+            <h4 class="my-3">@Model.StudentName</h4>
+            <p class="mb-0">has successfully been issued a certificate of @Model.CertificateType on</p>
+            <h5 class="my-3">@Model.IssueDate.ToString("MMMM dd, yyyy")</h5>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <p class="text-muted">@Model.Description</p>
+        }
+
+        <div class="row mt-5 pt-4">
+            <div class="col-6 text-start">
+                <hr class="me-5" />
+                <small>Authorized Signature</small>
+            </div>
+            <div class="col-6 text-end">
+                <hr class="ms-5" />
+                <small>Issued By</small>
+            </div>
+        </div>
+    </div>
+</div>

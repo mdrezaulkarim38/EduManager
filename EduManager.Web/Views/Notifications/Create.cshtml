@@ -1,0 +1,75 @@
+@model CreateNotificationDto
+@{
+    ViewData["Title"] = "Send Notification";
+}
+
+<h1>Send Notification</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Channel" class="form-label"></label>
+                            <select asp-for="Channel" class="form-select">
+                                <option value="SMS">SMS</option>
+                                <option value="Email">Email</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="RecipientType" class="form-label">Recipient Type</label>
+                            <select asp-for="RecipientType" class="form-select">
+                                <option value="Guardian">Guardian</option>
+                                <option value="Student">Student</option>
+                                <option value="Teacher">Teacher</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="RelatedStudentId" class="form-label">Related Student</label>
+                        <select asp-for="RelatedStudentId" asp-items="@ViewBag.Students" class="form-select">
+                            <option value="">-- Optional --</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="RecipientName" class="form-label"></label>
+                            <input asp-for="RecipientName" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="RecipientPhone" class="form-label">Phone</label>
+                            <input asp-for="RecipientPhone" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="RecipientEmail" class="form-label">Email</label>
+                        <input asp-for="RecipientEmail" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Subject" class="form-label"></label>
+                        <input asp-for="Subject" class="form-control" />
+                        <span asp-validation-for="Subject" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Body" class="form-label"></label>
+                        <textarea asp-for="Body" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Body" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Send</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -41,8 +41,12 @@ namespace EduManager.Web.Controllers
                 UserId = user.Id,
                 FullName = user.FullName,
                 Email = user.Email,
-                Role = user.Role.ToString()
+                Role = user.Role.ToString(),
+                InstitutionId = user.InstitutionId
             });
+
+            if (user.Role == EduManager.Domain.Enums.UserRole.SystemAdmin)
+                return RedirectToAction("Index", "SystemAdmin");
 
             return RedirectToAction("Index", "Dashboard");
         }
@@ -58,7 +62,13 @@ namespace EduManager.Web.Controllers
         {
             if (!ModelState.IsValid) return View(model);
 
-            var result = await _authService.RegisterAsync(model);
+            if (model.Role == EduManager.Domain.Enums.UserRole.SystemAdmin || model.Role == EduManager.Domain.Enums.UserRole.Admin)
+            {
+                ModelState.AddModelError("", "Admin accounts are created by the System Administrator.");
+                return View(model);
+            }
+
+            var result = await _authService.CreateUserAsync(model, null);
             if (!result)
             {
                 ModelState.AddModelError("", "Email already registered");

@@ -1,0 +1,53 @@
+@model IEnumerable<AcademicProgramDto>
+@{
+    ViewData["Title"] = "Programs";
+}
+
+<h1>Programs</h1>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary" data-modal="true" data-title="Create Program">Create New Program</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Degree</th>
+            <th>Department</th>
+            <th>Duration</th>
+            <th>Credits</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Code</td>
+                <td>@p.Name</td>
+                <td>@p.DegreeType</td>
+                <td>@p.DepartmentName</td>
+                <td>@p.DurationYears yrs</td>
+                <td>@p.TotalCredits</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary"
+                       data-modal="true" data-title="Edit Program">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this program?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No programs found.</div>
+}
+
+<partial name="_ModalForm" />

@@ -1,0 +1,49 @@
+@model IEnumerable<AssignmentSubmissionDto>
+@{
+    ViewData["Title"] = "Submissions";
+}
+
+<h1>Submissions - @ViewBag.AssignmentTitle</h1>
+<hr />
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Student</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th>Marks</th>
+            <th>Feedback</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.StudentName</td>
+                <td>@s.SubmissionDate.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>
+                    <span class="badge @(s.Status == "Graded" ? "bg-success" : "bg-warning text-dark")">@s.Status</span>
+                </td>
+                <td>
+                    @if (s.MarksObtained.HasValue)
+                    {
+                        @s.MarksObtained
+                    }
+                    else
+                    {
+                        <span class="text-muted">Pending</span>
+                    }
+                </td>
+                <td>@s.Feedback</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No submissions yet.</div>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Back to Assignments</a>

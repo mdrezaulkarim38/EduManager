@@ -1,0 +1,77 @@
+@model CreateBatchRoutineDto
+@{
+    ViewData["Title"] = "Create Routine";
+}
+
+<h1>Create Routine</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="BatchId" class="form-label">Batch</label>
+                        <select asp-for="BatchId" asp-items="@ViewBag.Batches" class="form-select"></select>
+                        <span asp-validation-for="BatchId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DayOfWeek" class="form-label"></label>
+                        <select asp-for="DayOfWeek" class="form-select">
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PeriodNumber" class="form-label">Period</label>
+                        <input asp-for="PeriodNumber" type="number" class="form-control" />
+                        <span asp-validation-for="PeriodNumber" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="SubjectId" class="form-label">Subject</label>
+                        <select asp-for="SubjectId" asp-items="@ViewBag.Subjects" class="form-select">
+                            <option value="">-- Select --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TeacherId" class="form-label">Teacher</label>
+                        <select asp-for="TeacherId" asp-items="@ViewBag.Teachers" class="form-select">
+                            <option value="">-- Select --</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="StartTime" class="form-label">Start Time</label>
+                            <input asp-for="StartTime" type="time" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="EndTime" class="form-label">End Time</label>
+                            <input asp-for="EndTime" type="time" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="RoomNumber" class="form-label">Room</label>
+                        <input asp-for="RoomNumber" class="form-control" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Create</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

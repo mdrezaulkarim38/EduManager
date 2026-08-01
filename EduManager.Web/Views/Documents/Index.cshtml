@@ -1,0 +1,63 @@
+@model IEnumerable<DocumentDto>
+@{
+    ViewData["Title"] = "Documents";
+}
+
+<h1>Documents</h1>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Upload Document</a>
+</p>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Title</th>
+            <th>Type</th>
+            <th>Student</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model)
+        {
+            <tr>
+                <td>@d.Title</td>
+                <td>@d.DocumentType</td>
+                <td>@d.StudentName</td>
+                <td>@d.UploadedDate.ToString("yyyy-MM-dd")</td>
+                <td>
+                    @if (d.IsVerified)
+                    {
+                        <span class="badge bg-success">Verified</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    }
+                </td>
+                <td>
+                    @if (!d.IsVerified)
+                    {
+                        <form asp-action="Verify" asp-route-id="@d.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Verify</button>
+                        </form>
+                    }
+                    <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@d.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this document?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No documents uploaded.</div>
+}
