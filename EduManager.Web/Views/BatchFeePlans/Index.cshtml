@@ -3,46 +3,62 @@
     ViewData["Title"] = "Batch Fee Plans";
 }
 
-<h1>Batch Fee Plans</h1>
-<hr />
+<div class="page-header">
+    <div class="page-title">
+        <h4><i class="fas fa-coins text-primary me-2"></i>Batch Fee Plans</h4>
+        <h6>Manage pricing, fee plans, and validity for coaching batches</h6>
+    </div>
+    <div class="page-btn">
+        <a asp-action="Create" class="btn btn-primary" data-modal="true" data-title="Create Fee Plan">
+            <i class="fas fa-plus me-1"></i> Create Fee Plan
+        </a>
+    </div>
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create Fee Plan</a>
-</p>
-
-<table class="table table-striped table-hover">
-    <thead class="table-dark">
-        <tr>
-            <th>Batch</th>
-            <th>Plan</th>
-            <th>Amount</th>
-            <th>Valid From</th>
-            <th>Valid To</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var p in Model)
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Batch</th>
+                        <th>Plan Name</th>
+                        <th>Amount</th>
+                        <th>Valid From</th>
+                        <th>Valid To</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@p.BatchName</td>
+                            <td><span class="badge badge-soft-info">@p.Name</span></td>
+                            <td><span class="badge badge-soft-primary">@p.Amount.ToString("C")</span></td>
+                            <td>@(p.ValidFrom?.ToString("yyyy-MM-dd") ?? "-")</td>
+                            <td>@(p.ValidTo?.ToString("yyyy-MM-dd") ?? "-")</td>
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary me-1"
+                                   data-modal="true" data-title="Edit Fee Plan">
+                                    <i class="fas fa-edit me-1"></i>Edit
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline"
+                                      onsubmit="return confirmDelete(event, this, 'Delete this fee plan?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Any())
         {
-            <tr>
-                <td>@p.BatchName</td>
-                <td>@p.Name</td>
-                <td>@p.Amount.ToString("C")</td>
-                <td>@(p.ValidFrom?.ToString("yyyy-MM-dd") ?? "-")</td>
-                <td>@(p.ValidTo?.ToString("yyyy-MM-dd") ?? "-")</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">Edit</a>
-                    <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline"
-                          onsubmit="return confirm('Delete this fee plan?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                    </form>
-                </td>
-            </tr>
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-file-invoice-dollar fa-3x mb-3 text-secondary opacity-50"></i>
+                <p class="mb-0">No fee plans found.</p>
+            </div>
         }
-    </tbody>
-</table>
-
-@if (!Model.Any())
-{
-    <div class="alert alert-info">No fee plans found.</div>
-}
+    </div>
+</div>

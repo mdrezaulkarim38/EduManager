@@ -3,50 +3,66 @@
     ViewData["Title"] = "Batch Routines";
 }
 
-<h1>Batch Routines</h1>
-<hr />
+<div class="page-header">
+    <div class="page-title">
+        <h4><i class="fas fa-calendar-week text-primary me-2"></i>Batch Routines</h4>
+        <h6>Manage coaching batch class schedules and period timings</h6>
+    </div>
+    <div class="page-btn">
+        <a asp-action="Create" class="btn btn-primary" data-modal="true" data-title="Create Routine">
+            <i class="fas fa-plus me-1"></i> Create Routine
+        </a>
+    </div>
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create Routine</a>
-</p>
-
-<table class="table table-striped table-hover">
-    <thead class="table-dark">
-        <tr>
-            <th>Batch</th>
-            <th>Day</th>
-            <th>Period</th>
-            <th>Subject</th>
-            <th>Teacher</th>
-            <th>Time</th>
-            <th>Room</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model)
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Batch</th>
+                        <th>Day</th>
+                        <th>Period #</th>
+                        <th>Subject</th>
+                        <th>Teacher</th>
+                        <th>Time</th>
+                        <th>Room</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@r.BatchName</td>
+                            <td><span class="badge badge-soft-info">@r.DayOfWeek</span></td>
+                            <td>Period @r.PeriodNumber</td>
+                            <td>@r.SubjectName</td>
+                            <td>@r.TeacherName</td>
+                            <td><span class="badge badge-soft-primary"><i class="far fa-clock me-1"></i>@r.StartTime.ToString("hh\\:mm") - @r.EndTime.ToString("hh\\:mm")</span></td>
+                            <td>@r.RoomNumber</td>
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary me-1"
+                                   data-modal="true" data-title="Edit Routine">
+                                    <i class="fas fa-edit me-1"></i>Edit
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="d-inline"
+                                      onsubmit="return confirmDelete(event, this, 'Delete this batch routine entry?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Any())
         {
-            <tr>
-                <td>@r.BatchName</td>
-                <td>@r.DayOfWeek</td>
-                <td>@r.PeriodNumber</td>
-                <td>@r.SubjectName</td>
-                <td>@r.TeacherName</td>
-                <td>@r.StartTime.ToString("hh\\:mm") - @r.EndTime.ToString("hh\\:mm")</td>
-                <td>@r.RoomNumber</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Edit</a>
-                    <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="d-inline"
-                          onsubmit="return confirm('Delete this routine?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                    </form>
-                </td>
-            </tr>
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-calendar-times fa-3x mb-3 text-secondary opacity-50"></i>
+                <p class="mb-0">No routines found.</p>
+            </div>
         }
-    </tbody>
-</table>
-
-@if (!Model.Any())
-{
-    <div class="alert alert-info">No routines found.</div>
-}
+    </div>
+</div>

@@ -1,0 +1,204 @@
+/* EduManager Custom Enhanced Styles */
+
+:root {
+    --primary-gradient: linear-gradient(135deg, #ff9f43 0%, #ff7900 100%);
+    --card-shadow: 0 4px 20px 0 rgba(0,0,0,0.05);
+    --hover-shadow: 0 8px 25px 0 rgba(0,0,0,0.09);
+    --border-radius-lg: 12px;
+    --border-radius-md: 8px;
+}
+
+/* Page Header & Cards */
+.page-header {
+    background: #ffffff;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--card-shadow);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.page-title h4 {
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.page-title h6 {
+    color: #64748b;
+    font-size: 0.875rem;
+    margin-bottom: 0;
+}
+
+.card {
+    border: none;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--card-shadow);
+    transition: all 0.25s ease-in-out;
+    margin-bottom: 1.5rem;
+    background: #ffffff;
+}
+
+.card:hover {
+    box-shadow: var(--hover-shadow);
+}
+
+.card-header {
+    background-color: transparent;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 1.25rem 1.5rem;
+}
+
+.card-title {
+    font-weight: 700;
+    color: #1e293b;
+}
+
+/* Modern Action Buttons */
+.btn-primary {
+    background: var(--primary-gradient) !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(255, 159, 67, 0.3);
+    font-weight: 600;
+    border-radius: var(--border-radius-md);
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    box-shadow: 0 6px 16px rgba(255, 159, 67, 0.45);
+    transform: translateY(-1px);
+}
+
+.btn-action-icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+}
+
+.btn-action-icon:hover {
+    transform: scale(1.08);
+}
+
+/* Tables Modernization */
+.table-responsive {
+    border-radius: var(--border-radius-md);
+}
+
+.table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #e2e8f0;
+    padding: 0.85rem 1rem;
+}
+
+.table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.table tbody tr:hover {
+    background-color: #f1f5f9 / 50%;
+}
+
+.table tbody td {
+    padding: 0.85rem 1rem;
+    color: #334155;
+    font-size: 0.9rem;
+}
+
+/* Status Badges */
+.badge-soft-success {
+    background-color: #dcfce7;
+    color: #15803d;
+    font-weight: 600;
+    padding: 0.35em 0.65em;
+    border-radius: 50rem;
+}
+
+.badge-soft-danger {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    font-weight: 600;
+    padding: 0.35em 0.65em;
+    border-radius: 50rem;
+}
+
+.badge-soft-warning {
+    background-color: #fef3c7;
+    color: #b45309;
+    font-weight: 600;
+    padding: 0.35em 0.65em;
+    border-radius: 50rem;
+}
+
+.badge-soft-info {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    font-weight: 600;
+    padding: 0.35em 0.65em;
+    border-radius: 50rem;
+}
+
+.badge-soft-primary {
+    background-color: #ffedd5;
+    color: #c2410c;
+    font-weight: 600;
+    padding: 0.35em 0.65em;
+    border-radius: 50rem;
+}
+
+/* Modal Form Styles */
+.modal-content {
+    border: none;
+}
+
+.modal-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-body label {
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.35rem;
+    font-size: 0.875rem;
+}
+
+.modal-body .form-control,
+.modal-body .form-select {
+    border-radius: var(--border-radius-md);
+    border: 1px solid #cbd5e1;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.9rem;
+}
+
+.modal-body .form-control:focus,
+.modal-body .form-select:focus {
+    border-color: #ff9f43;
+    box-shadow: 0 0 0 3px rgba(255, 159, 67, 0.2);
+}
+
+/* Toastr overrides for modern look */
+#toast-container > div {
+    opacity: 0.95;
+    border-radius: var(--border-radius-md);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}

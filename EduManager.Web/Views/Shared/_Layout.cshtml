@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 @using EduManager.Domain.Enums
 @inject EduManager.Application.Interfaces.Services.IInstitutionService InstitutionService
 @{
@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="~/assets/plugins/fontawesome/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="~/assets/css/style.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
     <link rel="stylesheet" href="~/dist/themes/default/style.min.css" />
     <link href="~/css/toastr.min.css" rel="stylesheet" />
     <style>
@@ -322,20 +323,6 @@
 
         <div class="page-wrapper">
             <div class="content">
-                @if (TempData["Success"] != null)
-                {
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        @TempData["Success"]
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                }
-                @if (TempData["Error"] != null)
-                {
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        @TempData["Error"]
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                }
                 <main role="main" class="pb-3">
                     @RenderBody()
                 </main>
@@ -348,6 +335,8 @@
         </div>
 
     </div>
+
+    <partial name="_ModalForm" />
 
     <script src="~/assets/js/jquery-3.6.0.min.js"></script>
     <script src="~/assets/js/feather.min.js"></script>
@@ -367,6 +356,17 @@
 
     <script>
         $(document).ready(function () {
+            if (typeof toastr !== 'undefined') {
+                toastr.options = {
+                    "closeButton": true,
+                    "progressBar": true,
+                    "positionClass": "toast-top-right",
+                    "showDuration": "300",
+                    "hideDuration": "1000",
+                    "timeOut": "4000"
+                };
+            }
+
             $('.select2').select2({
                 allowClear: true,
                 width: '100%'
@@ -376,6 +376,18 @@
                 dateFormat: "Y-m-d",
                 allowInput: true
             });
+
+            @if (TempData["Success"] != null)
+            {
+                var message = System.Web.HttpUtility.JavaScriptStringEncode(TempData["Success"]?.ToString() ?? "");
+                <text>if (typeof toastr !== 'undefined') toastr.success('@message');</text>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                var message = System.Web.HttpUtility.JavaScriptStringEncode(TempData["Error"]?.ToString() ?? "");
+                <text>if (typeof toastr !== 'undefined') toastr.error('@message');</text>
+            }
 
             @if (TempData["SuccessMessageSweet"] != null)
             {
@@ -396,16 +408,17 @@
             @if (TempData["SuccessMessage"] != null)
             {
                 var message = System.Web.HttpUtility.JavaScriptStringEncode(TempData["SuccessMessage"]?.ToString() ?? "");
-                <text>toastr.success('@message');</text>
+                <text>if (typeof toastr !== 'undefined') toastr.success('@message');</text>
             }
 
             @if (TempData["ErrorMessage"] != null)
             {
                 var message = System.Web.HttpUtility.JavaScriptStringEncode(TempData["ErrorMessage"]?.ToString() ?? "");
-                <text>toastr.error('@message');</text>
+                <text>if (typeof toastr !== 'undefined') toastr.error('@message');</text>
             }
         });
     </script>
+
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

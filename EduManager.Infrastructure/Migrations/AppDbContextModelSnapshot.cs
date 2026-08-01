@@ -1890,6 +1890,9 @@ namespace EduManager.Infrastructure.Migrations
                     b.Property<string>("Gender")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("InstitutionId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -1914,6 +1917,8 @@ namespace EduManager.Infrastructure.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("InstitutionId");
 
                     b.ToTable("Users");
                 });
@@ -2502,6 +2507,16 @@ namespace EduManager.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("EduManager.Domain.Entities.User", b =>
+                {
+                    b.HasOne("EduManager.Domain.Entities.Institution", "Institution")
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Institution");
                 });
 
             modelBuilder.Entity("EduManager.Domain.Entities.AcademicProgram", b =>

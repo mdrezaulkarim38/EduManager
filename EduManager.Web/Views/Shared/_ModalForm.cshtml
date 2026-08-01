@@ -1,11 +1,11 @@
 <div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="formModalLabel">Form</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <div class="modal-dialog modal-lg modal-dialog-centered" id="formModalDialog">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); padding: 1rem 1.5rem;">
+                <h5 class="modal-title font-weight-bold" id="formModalLabel" style="font-size: 1.15rem; color: #fff;">Form</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body" id="formModalBody"></div>
+            <div class="modal-body p-4" id="formModalBody"></div>
         </div>
     </div>
 </div>
@@ -21,47 +21,137 @@
         return formModalInstance;
     }
 
-    function openFormModal(url, title) {
-        $('#formModalLabel').text(title);
-        $('#formModalBody').html('<div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>');
+    function openFormModal(url, title, size) {
+        var $dialog = $('#formModalDialog');
+        $dialog.removeClass('modal-sm modal-md modal-lg modal-xl');
+        if (size) {
+            $dialog.addClass(size);
+        } else {
+            $dialog.addClass('modal-lg');
+        }
+
+        $('#formModalLabel').text(title || 'Form');
+        $('#formModalBody').html('<div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-muted">Loading...</p></div>');
         getFormModal().show();
-        $('#formModalBody').load(url, function () {
-            $('.select2', $('#formModalBody')).select2({ allowClear: true, width: '100%' });
-            if ($('#formModalBody #datePicker').length) {
-                flatpickr('#formModalBody #datePicker', { dateFormat: 'Y-m-d', allowInput: true });
-            }
+
+        $.ajax({
+            url: url,
+            type: 'GET',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).done(function (data) {
+            $('#formModalBody').html(data);
+            initModalComponents();
+        }).fail(function () {
+            $('#formModalBody').html('<div class="alert alert-danger">Failed to load content. Please try again.</div>');
         });
     }
 
-    $(document).on('click', 'a[data-modal]', function (e) {
+    function initModalComponents() {
+        var $container = $('#formModalBody');
+        $('.select2', $container).select2({ allowClear: true, width: '100%', dropdownParent: $('#formModal') });
+        if ($('#datePicker', $container).length) {
+            flatpickr('#datePicker', { dateFormat: 'Y-m-d', allowInput: true });
+        }
+        $container.find('.flatpickr-input-group').each(function () {
+            flatpickr(this, { dateFormat: 'Y-m-d', allowInput: true });
+        });
+    }
+
+    $(document).on('click', 'a[data-modal], button[data-modal]', function (e) {
         e.preventDefault();
-        openFormModal($(this).attr('href'), $(this).attr('data-title') || 'Form');
+        var url = $(this).attr('href') || $(this).data('url');
+        var title = $(this).attr('data-title') || $(this).attr('title') || 'Details';
+        var size = $(this).attr('data-size') || 'modal-lg';
+        if (url) {
+            openFormModal(url, title, size);
+        }
     });
 
     $(document).on('submit', '#formModal form', function (e) {
         e.preventDefault();
         var $form = $(this);
         var $btn = $form.find('button[type="submit"]').prop('disabled', true);
+        var originalBtnHtml = $btn.html();
+        $btn.html('<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Saving...');
+
         $.ajax({
             url: $form.attr('action'),
             method: 'POST',
-            data: $form.serialize()
-        }).done(function (res) {
-            if (typeof res === 'string') {
-                $('#formModalBody').html(res);
-                $('.select2', $('#formModalBody')).select2({ allowClear: true, width: '100%' });
-                if ($('#formModalBody #datePicker').length) {
-                    flatpickr('#formModalBody #datePicker', { dateFormat: 'Y-m-d', allowInput: true });
+            data: $form.serialize(),
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).done(function (res, status, xhr) {
+            if (typeof res === 'object' && res.success !== undefined) {
+                if (res.success) {
+                    if (typeof toastr !== 'undefined') toastr.success(res.message || 'Saved successfully!');
+                    getFormModal().hide();
+                    setTimeout(function () { window.location.reload(); }, 500);
+                } else {
+                    if (typeof toastr !== 'undefined') toastr.error(res.message || 'Validation error.');
+                    $btn.prop('disabled', false).html(originalBtnHtml);
                 }
-            } else if (res && res.success) {
-                if (typeof toastr !== 'undefined') toastr.success(res.message);
-                getFormModal().hide();
-                setTimeout(function () { window.location.reload(); }, 600);
+            } else if (typeof res === 'string') {
+                var hasValidationErrors = res.indexOf('text-danger') !== -1 || res.indexOf('field-validation-error') !== -1 || res.indexOf('validation-summary-errors') !== -1;
+                
+                if (hasValidationErrors) {
+                    $('#formModalBody').html(res);
+                    initModalComponents();
+                    if (typeof toastr !== 'undefined') toastr.error('Please fix the errors in the form.');
+                    $btn.prop('disabled', false).html(originalBtnHtml);
+                } else {
+                    if (typeof toastr !== 'undefined') toastr.success('Operation completed successfully!');
+                    getFormModal().hide();
+                    setTimeout(function () { window.location.reload(); }, 500);
+                }
             }
-            $btn.prop('disabled', false);
         }).fail(function () {
-            $btn.prop('disabled', false);
-            if (typeof toastr !== 'undefined') toastr.error('Something went wrong. Please try again.');
+            $btn.prop('disabled', false).html(originalBtnHtml);
+            if (typeof toastr !== 'undefined') toastr.error('An unexpected error occurred. Please try again.');
         });
+    });
+
+    function confirmDelete(e, formOrUrl, titleMessage) {
+        if (e) e.preventDefault();
+        var msg = titleMessage || 'Are you sure you want to delete this item? This action cannot be undone.';
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: msg,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ea5455',
+            cancelButtonColor: '#6e7d88',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+            customClass: {
+                confirmButton: 'btn btn-danger me-2',
+                cancelButton: 'btn btn-secondary'
+            },
+            buttonsStyling: false
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                if (typeof formOrUrl === 'string') {
+                    window.location.href = formOrUrl;
+                } else if (formOrUrl && formOrUrl.tagName === 'FORM') {
+                    formOrUrl.submit();
+                } else if (formOrUrl && $(formOrUrl).is('form')) {
+                    formOrUrl.submit();
+                }
+            }
+        });
+        return false;
+    }
+
+    $(document).on('click', '.btn-delete-confirm', function (e) {
+        e.preventDefault();
+        var $target = $(this);
+        var $form = $target.closest('form');
+        var href = $target.attr('href');
+        var msg = $target.data('message') || 'Are you sure you want to delete this item?';
+
+        if ($form.length) {
+            confirmDelete(e, $form[0], msg);
+        } else if (href && href !== '#') {
+            confirmDelete(e, href, msg);
+        }
     });
 </script>

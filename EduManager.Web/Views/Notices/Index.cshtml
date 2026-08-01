@@ -1,59 +1,78 @@
 @model IEnumerable<NoticeDto>
 @{
-    ViewData["Title"] = "Notices";
+    ViewData["Title"] = "Notices & Announcements";
 }
 
-<h1>Notices</h1>
-<hr />
-
-@if (User.Identity?.IsAuthenticated == true)
-{
-    <p>
-        <a asp-action="Create" class="btn btn-primary">Publish Notice</a>
-    </p>
-}
-
-@foreach (var n in Model)
-{
-    <div class="card shadow mb-3 @(n.Priority == "High" ? "border-danger" : "")">
-        <div class="card-body">
-            <div class="d-flex justify-content-between">
-                <h5 class="card-title mb-1">
-                    @n.Title
-                    @if (n.Priority == "High")
-                    {
-                        <span class="badge bg-danger">High</span>
-                    }
-                </h5>
-                <small class="text-muted">@n.PublishedDate.ToString("yyyy-MM-dd")</small>
-            </div>
-            <p class="card-text">@n.Content</p>
-            <small class="text-muted">
-                By @n.AuthorName
-                @if (!string.IsNullOrEmpty(n.TargetRole))
-                {
-                    <span class="badge bg-info">@n.TargetRole</span>
-                }
-                @if (n.ExpiryDate.HasValue)
-                {
-                    <span class="text-muted">| Expires: @n.ExpiryDate.Value.ToString("yyyy-MM-dd")</span>
-                }
-            </small>
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <div class="mt-2">
-                    <a asp-action="Edit" asp-route-id="@n.Id" class="btn btn-sm btn-outline-primary">Edit</a>
-                    <form asp-action="Delete" asp-route-id="@n.Id" method="post" class="d-inline"
-                          onsubmit="return confirm('Delete this notice?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                    </form>
-                </div>
-            }
-        </div>
+<div class="page-header">
+    <div class="page-title">
+        <h4><i class="fas fa-bullhorn text-primary me-2"></i>Notices & Announcements</h4>
+        <h6>Publish and view institution announcements</h6>
     </div>
-}
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="page-btn">
+            <a asp-action="Create" class="btn btn-primary" data-modal="true" data-title="Publish Notice">
+                <i class="fas fa-plus me-1"></i> Publish Notice
+            </a>
+        </div>
+    }
+</div>
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">No notices published.</div>
-}
+<div class="row">
+    @foreach (var n in Model)
+    {
+        <div class="col-md-12 mb-3">
+            <div class="card shadow-sm border-0 @(n.Priority == "High" ? "border-start border-4 border-danger" : "")">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="card-title mb-0 font-weight-bold">
+                            @n.Title
+                            @if (n.Priority == "High")
+                            {
+                                <span class="badge badge-soft-danger ms-2"><i class="fas fa-exclamation-triangle me-1"></i>High Priority</span>
+                            }
+                        </h5>
+                        <span class="badge badge-soft-primary"><i class="far fa-clock me-1"></i>@n.PublishedDate.ToString("yyyy-MM-dd")</span>
+                    </div>
+                    <p class="card-text text-secondary mb-3">@n.Content</p>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>By <strong>@n.AuthorName</strong>
+                            @if (!string.IsNullOrEmpty(n.TargetRole))
+                            {
+                                <span class="badge badge-soft-info ms-2">Audience: @n.TargetRole</span>
+                            }
+                            @if (n.ExpiryDate.HasValue)
+                            {
+                                <span class="ms-2 text-muted">| Expires: @n.ExpiryDate.Value.ToString("yyyy-MM-dd")</span>
+                            }
+                        </small>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div>
+                                <a asp-action="Edit" asp-route-id="@n.Id" class="btn btn-sm btn-outline-primary me-1"
+                                   data-modal="true" data-title="Edit Notice">
+                                    <i class="fas fa-edit me-1"></i>Edit
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@n.Id" method="post" class="d-inline"
+                                      onsubmit="return confirmDelete(event, this, 'Delete this notice?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="card text-center py-5">
+                <i class="fas fa-bullhorn fa-3x mb-3 text-secondary opacity-50"></i>
+                <p class="mb-0 text-muted">No notices published.</p>
+            </div>
+        </div>
+    }
+</div>

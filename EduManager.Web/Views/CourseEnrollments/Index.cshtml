@@ -3,52 +3,73 @@
     ViewData["Title"] = "Course Enrollments";
 }
 
-<h1>Course Enrollments</h1>
-<hr />
+<div class="page-header">
+    <div class="page-title">
+        <h4><i class="fas fa-book-reader text-primary me-2"></i>Course Enrollments</h4>
+        <h6>Register students into specific term courses</h6>
+    </div>
+    <div class="page-btn">
+        <a asp-action="Create" class="btn btn-primary" data-modal="true" data-title="Enroll Student in Course">
+            <i class="fas fa-plus me-1"></i> Enroll Student in Course
+        </a>
+    </div>
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary" data-modal="true" data-title="Enroll Student in Course">Enroll Student in Course</a>
-</p>
-
-<table class="table table-striped table-hover">
-    <thead class="table-dark">
-        <tr>
-            <th>Student</th>
-            <th>Course</th>
-            <th>Credits</th>
-            <th>Term</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model)
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Course</th>
+                        <th>Credits</th>
+                        <th>Term</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@r.StudentName</td>
+                            <td><span class="badge badge-soft-primary me-1">@r.CourseCode</span> @r.CourseName</td>
+                            <td><span class="badge badge-soft-info">@r.CreditHours Credits</span></td>
+                            <td>@r.TermName</td>
+                            <td>
+                                @if (r.Status == EnrollmentStatus.Active)
+                                {
+                                    <span class="badge badge-soft-success"><i class="fas fa-check-circle me-1"></i>Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-soft-secondary">@r.Status</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (r.Status == EnrollmentStatus.Active)
+                                {
+                                    <form asp-action="UpdateStatus" asp-route-id="@r.Id" asp-route-status="Dropped" method="post" class="d-inline me-1">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning">Drop</button>
+                                    </form>
+                                }
+                                <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="d-inline"
+                                      onsubmit="return confirmDelete(event, this, 'Remove this student from the course?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Any())
         {
-            <tr>
-                <td>@r.StudentName</td>
-                <td>@r.CourseCode - @r.CourseName</td>
-                <td>@r.CreditHours</td>
-                <td>@r.TermName</td>
-                <td>
-                    <span class="badge @(r.Status == EnrollmentStatus.Active ? "bg-success" : "bg-secondary")">@r.Status</span>
-                </td>
-                <td>
-                    <form asp-action="UpdateStatus" asp-route-id="@r.Id" asp-route-status="Dropped" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-sm btn-outline-warning">Drop</button>
-                    </form>
-                    <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="d-inline"
-                          onsubmit="return confirm('Remove this course enrollment?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
-                    </form>
-                </td>
-            </tr>
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-book fa-3x mb-3 text-secondary opacity-50"></i>
+                <p class="mb-0">No course enrollments found.</p>
+            </div>
         }
-    </tbody>
-</table>
-
-@if (!Model.Any())
-{
-    <div class="alert alert-info">No course enrollments found.</div>
-}
-
-<partial name="_ModalForm" />
+    </div>
+</div>

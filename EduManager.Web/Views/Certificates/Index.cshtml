@@ -3,44 +3,60 @@
     ViewData["Title"] = "Certificates";
 }
 
-<h1>Certificates</h1>
-<hr />
+<div class="page-header">
+    <div class="page-title">
+        <h4><i class="fas fa-certificate text-primary me-2"></i>Certificates & Awards</h4>
+        <h6>Generate, view, and print student certificates</h6>
+    </div>
+    <div class="page-btn">
+        <a asp-action="Create" class="btn btn-primary" data-modal="true" data-title="Generate Certificate">
+            <i class="fas fa-plus me-1"></i> Generate Certificate
+        </a>
+    </div>
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Generate Certificate</a>
-</p>
-
-<table class="table table-striped table-hover">
-    <thead class="table-dark">
-        <tr>
-            <th>Student</th>
-            <th>Type</th>
-            <th>Certificate No</th>
-            <th>Issue Date</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var c in Model)
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Certificate Type</th>
+                        <th>Certificate No</th>
+                        <th>Issue Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@c.StudentName</td>
+                            <td><span class="badge badge-soft-info">@c.CertificateType</span></td>
+                            <td><span class="badge badge-soft-primary">@c.CertificateNumber</span></td>
+                            <td>@c.IssueDate.ToString("yyyy-MM-dd")</td>
+                            <td class="text-end">
+                                <a asp-action="Print" asp-route-id="@c.Id" class="btn btn-sm btn-outline-success me-1"
+                                   data-modal="true" data-title="Print Certificate - @c.CertificateNumber" data-size="modal-xl">
+                                    <i class="fas fa-print me-1"></i>Print Preview
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                                      onsubmit="return confirmDelete(event, this, 'Delete this certificate record?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Any())
         {
-            <tr>
-                <td>@c.StudentName</td>
-                <td>@c.CertificateType</td>
-                <td>@c.CertificateNumber</td>
-                <td>@c.IssueDate.ToString("yyyy-MM-dd")</td>
-                <td>
-                    <a asp-action="Print" asp-route-id="@c.Id" class="btn btn-sm btn-outline-success">Print</a>
-                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
-                          onsubmit="return confirm('Delete this certificate?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                    </form>
-                </td>
-            </tr>
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-award fa-3x mb-3 text-secondary opacity-50"></i>
+                <p class="mb-0">No certificates generated.</p>
+            </div>
         }
-    </tbody>
-</table>
-
-@if (!Model.Any())
-{
-    <div class="alert alert-info">No certificates generated.</div>
-}
+    </div>
+</div>

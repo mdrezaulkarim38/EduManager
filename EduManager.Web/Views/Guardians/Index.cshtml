@@ -3,53 +3,69 @@
     ViewData["Title"] = "Guardians";
 }
 
-<h1>Guardians</h1>
-<hr />
+<div class="page-header">
+    <div class="page-title">
+        <h4><i class="fas fa-user-shield text-primary me-2"></i>Guardians & Parents</h4>
+        <h6>Manage student parent contacts and primary guardians</h6>
+    </div>
+    <div class="page-btn">
+        <a asp-action="Create" class="btn btn-primary" data-modal="true" data-title="Add Guardian">
+            <i class="fas fa-plus me-1"></i> Add Guardian
+        </a>
+    </div>
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Add Guardian</a>
-</p>
-
-<table class="table table-striped table-hover">
-    <thead class="table-dark">
-        <tr>
-            <th>Name</th>
-            <th>Relation</th>
-            <th>Student</th>
-            <th>Phone</th>
-            <th>Email</th>
-            <th>Primary</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var g in Model)
-        {
-            <tr>
-                <td>@g.Name</td>
-                <td>@g.Relation</td>
-                <td>@g.StudentName</td>
-                <td>@g.Phone</td>
-                <td>@g.Email</td>
-                <td>
-                    @if (g.IsPrimary)
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Guardian Name</th>
+                        <th>Relation</th>
+                        <th>Student Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Primary</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var g in Model)
                     {
-                        <span class="badge bg-success">Primary</span>
+                        <tr>
+                            <td class="fw-bold">@g.Name</td>
+                            <td><span class="badge badge-soft-info">@g.Relation</span></td>
+                            <td>@g.StudentName</td>
+                            <td>@g.Phone</td>
+                            <td>@g.Email</td>
+                            <td>
+                                @if (g.IsPrimary)
+                                {
+                                    <span class="badge badge-soft-success"><i class="fas fa-star me-1"></i>Primary</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary me-1"
+                                   data-modal="true" data-title="Edit Guardian">
+                                    <i class="fas fa-edit me-1"></i>Edit
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@g.Id" method="post" class="d-inline"
+                                      onsubmit="return confirmDelete(event, this, 'Delete this guardian contact?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+                                </form>
+                            </td>
+                        </tr>
                     }
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary">Edit</a>
-                    <form asp-action="Delete" asp-route-id="@g.Id" method="post" class="d-inline"
-                          onsubmit="return confirm('Delete this guardian?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                    </form>
-                </td>
-            </tr>
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-user-shield fa-3x mb-3 text-secondary opacity-50"></i>
+                <p class="mb-0">No guardians found.</p>
+            </div>
         }
-    </tbody>
-</table>
-
-@if (!Model.Any())
-{
-    <div class="alert alert-info">No guardians found.</div>
-}
+    </div>
+</div>
